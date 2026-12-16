@@ -51,10 +51,10 @@ export const taskSeriesKeys = {
 function createApiClient() {
   const client = getClient();
   return {
-    get: <T>(path: string) => client.get<T>(path),
-    post: <T>(path: string, body?: unknown) => client.post<T>(path, body),
-    patch: <T>(path: string, body?: unknown) => client.patch<T>(path, body),
-    delete: <T>(path: string) => client.delete<T>(path),
+    get: <T,>(path: string) => client.get<T>(path),
+    post: <T,>(path: string, body?: unknown) => client.post<T>(path, body),
+    patch: <T,>(path: string, body?: unknown) => client.patch<T>(path, body),
+    delete: <T,>(path: string) => client.delete<T>(path),
   };
 }
 
@@ -130,6 +130,11 @@ export function useCreateTaskSeries() {
       queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
       // The kanban range prefetch lives outside lists(); refresh it too.
       queryClient.invalidateQueries({ queryKey: taskKeys.rangeAll() });
+      if (result.firstInstance?.id) {
+        queryClient.invalidateQueries({
+          queryKey: taskKeys.detail(result.firstInstance.id),
+        });
+      }
 
       toast({
         title: "Recurring task created",

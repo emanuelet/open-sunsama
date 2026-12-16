@@ -583,6 +583,9 @@ export function TaskModal({
       notes: renderTask.notes ?? undefined,
       priority: renderTask.priority,
       estimatedMins: renderTask.estimatedMins ?? undefined,
+      startDate: renderTask.scheduledDate ?? config.startDate,
+      sourceTaskId:
+        !isCompose && renderTask.id !== "draft" ? renderTask.id : undefined,
     });
   };
 
@@ -1087,6 +1090,7 @@ export function TaskModal({
               notes: renderTask.notes ?? undefined,
               priority: renderTask.priority,
               estimatedMins: renderTask.estimatedMins ?? undefined,
+              startDate: renderTask.scheduledDate ?? undefined,
             }}
             onSave={handleRepeatSave}
             open={repeatDialogOpen}

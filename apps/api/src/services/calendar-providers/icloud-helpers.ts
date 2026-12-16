@@ -4,6 +4,17 @@
 import type { DAVObject } from "tsdav";
 import type { ExternalEvent } from "./index";
 
+/**
+ * Normalize a CalDAV `calendar-color` to `#RRGGBB` (uppercase).
+ * iCloud sends `#RRGGBBAA`; `calendars.color` is varchar(7), so the alpha
+ * is dropped. Anything that isn't a 6- or 8-digit hex color becomes null.
+ */
+export function normalizeCalDavColor(color: unknown): string | null {
+  if (typeof color !== "string") return null;
+  const match = /^#([0-9A-Fa-f]{6})(?:[0-9A-Fa-f]{2})?$/.exec(color.trim());
+  return match ? `#${match[1]!.toUpperCase()}` : null;
+}
+
 export interface VCalendarComponent {
   uid?: string;
   summary?: string;

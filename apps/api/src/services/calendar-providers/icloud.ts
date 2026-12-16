@@ -14,6 +14,7 @@ import type {
 import { ProviderAuthError, ProviderEventNotFoundError } from "./index";
 import {
   buildVCalendar,
+  normalizeCalDavColor,
   parseCalDavEvent,
   parseCalDavEventWithRaw,
 } from "./icloud-helpers";
@@ -98,7 +99,7 @@ export async function listCalDavCalendars(
       typeof cal.displayName === "string"
         ? cal.displayName
         : "Unnamed Calendar",
-    color: cal.calendarColor ?? null,
+    color: normalizeCalDavColor(cal.calendarColor),
     isReadOnly: false,
   }));
 }

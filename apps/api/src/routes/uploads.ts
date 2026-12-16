@@ -21,6 +21,7 @@ import {
   isAllowedAvatarType,
   isAllowedAttachmentType,
 } from "../validation/uploads.js";
+import { processAvatar } from "../lib/avatar.js";
 
 const uploadsRouter = new Hono<{ Variables: AuthVariables }>();
 
@@ -29,6 +30,7 @@ const uploadsRouter = new Hono<{ Variables: AuthVariables }>();
  * Requires authentication
  * Accepts multipart form data with "file" field
  * Max size: 2MB, allowed types: image/*
+ * Stored as a 512x512 WebP without metadata
  */
 uploadsRouter.post("/avatar", auth, async (c) => {
   const userId = c.get("userId");
@@ -70,10 +72,19 @@ uploadsRouter.post("/avatar", auth, async (c) => {
     .limit(1);
   const oldAvatarUrl = currentUser?.avatarUrl;
 
-  // Generate unique key and upload to S3
-  const key = generateUniqueKey(userId, "avatars", file.name);
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const url = await uploadToS3(key, buffer, file.type);
+  // Normalize to a metadata-free square WebP. The client's filename and type
+  // are not used, so neither reaches storage.
+  let buffer: Buffer;
+  try {
+    buffer = await processAvatar(Buffer.from(await file.arrayBuffer()));
+  } catch {
+    throw new ValidationError("Could not read image", {
+      file: ["The file could not be read as an image"],
+    });
+  }
+
+  const key = generateUniqueKey(userId, "avatars", "avatar.webp");
+  const url = await uploadToS3(key, buffer, "image/webp");
 
   // Update user's avatar URL in database
   await db

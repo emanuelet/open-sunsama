@@ -39,9 +39,12 @@ const MICROSOFT_TOKEN_URL =
   "https://login.microsoftonline.com/common/oauth2/v2.0/token";
 const GRAPH_API = "https://graph.microsoft.com/v1.0";
 
-const SCOPES = ["Calendars.Read", "Calendars.ReadWrite", "offline_access"].join(
-  " "
-);
+const SCOPES = [
+  "User.Read",
+  "Calendars.Read",
+  "Calendars.ReadWrite",
+  "offline_access",
+].join(" ");
 
 export class OutlookCalendarProvider implements CalendarProvider {
   getAuthUrl(state: string, redirectUri: string): string {

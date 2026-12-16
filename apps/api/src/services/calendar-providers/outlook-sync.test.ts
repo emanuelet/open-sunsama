@@ -180,3 +180,35 @@ describe("OutlookCalendarProvider.listEvents sliding window", () => {
     expect(result.nextSyncToken).toBe(`20261127:20270103|${freshDelta}`);
   });
 });
+
+describe("OutlookCalendarProvider.getAuthUrl", () => {
+  const originalClientId = process.env.MICROSOFT_CLIENT_ID;
+
+  afterEach(() => {
+    if (originalClientId === undefined) {
+      delete process.env.MICROSOFT_CLIENT_ID;
+    } else {
+      process.env.MICROSOFT_CLIENT_ID = originalClientId;
+    }
+  });
+
+  it("requests User.Read alongside calendar and offline_access scopes so /v1.0/me succeeds in OAuth callback", () => {
+    process.env.MICROSOFT_CLIENT_ID = "test-client-id";
+    const provider = new OutlookCalendarProvider();
+    const url = new URL(
+      provider.getAuthUrl(
+        "state-123",
+        "https://api.opensunsama.com/calendar/oauth/outlook/callback"
+      )
+    );
+
+    const scopes = (url.searchParams.get("scope") ?? "").split(" ");
+    expect(scopes).toContain("User.Read");
+    expect(scopes).toContain("Calendars.Read");
+    expect(scopes).toContain("Calendars.ReadWrite");
+    expect(scopes).toContain("offline_access");
+    expect(url.searchParams.get("redirect_uri")).toBe(
+      "https://api.opensunsama.com/calendar/oauth/outlook/callback"
+    );
+  });
+});

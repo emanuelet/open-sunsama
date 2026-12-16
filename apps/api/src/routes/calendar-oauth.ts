@@ -365,9 +365,12 @@ calendarOAuthRouter.get(
               { timeMin, timeMax }
             );
 
-            // Upsert events (per-calendar attribution) and delete removed
+            // Reconcile deletions (including full-window snapshots) and upsert events
+            await deleteRemovedEvents(userId, syncResult.perCalendar, {
+              timeMin,
+              timeMax,
+            });
             await upsertEvents(userId, syncResult.perCalendar);
-            await deleteRemovedEvents(userId, syncResult.perCalendar);
 
             // Update sync status to idle
             await updateSyncStatus(accountId, "idle", syncResult.nextSyncToken);

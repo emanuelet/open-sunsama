@@ -52,6 +52,7 @@ COPY --from=builder /app/packages/database/drizzle ./drizzle
 COPY apps/api/docker-start.sh ./
 
 # Expose port
+ENV NODE_ENV=production
 ENV PORT=3001
 EXPOSE 3001
 

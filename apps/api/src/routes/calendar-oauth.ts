@@ -12,6 +12,7 @@ import {
   calendars,
 } from "@open-sunsama/database";
 import { auth, type AuthVariables } from "../middleware/auth.js";
+import { isDatabaseError } from "../middleware/error.js";
 import { encrypt } from "../services/encryption.js";
 import {
   GoogleCalendarProvider,
@@ -404,10 +405,13 @@ calendarOAuthRouter.get(
         `${settingsUrl}?calendar=connected&provider=${providerName}`
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Unknown error";
-      console.error(`[Calendar OAuth] Error: ${message}`);
+      const rawMessage = err instanceof Error ? err.message : "Unknown error";
+      console.error(`[Calendar OAuth] Error: ${rawMessage}`);
+      const clientMessage = isDatabaseError(err)
+        ? "Failed to save calendar connection. Please try again."
+        : rawMessage;
       return c.redirect(
-        `${settingsUrl}?calendar=error&message=${encodeURIComponent(message)}`
+        `${settingsUrl}?calendar=error&message=${encodeURIComponent(clientMessage)}`
       );
     }
   }

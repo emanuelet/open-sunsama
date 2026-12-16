@@ -178,6 +178,98 @@ function getNthWeekdayOfMonth(
 }
 
 /**
+ * Calculate the first occurrence date on or after `startDateStr` that matches
+ * the recurrence pattern. Used when creating a new task series so the initial
+ * instance respects weekday/monthly filters instead of landing on an unselected
+ * day (for example, Sunday when a weekly Mon-Fri rule is created on Sunday).
+ */
+export function findFirstOccurrenceOnOrAfter(
+  startDateStr: string,
+  series: RecurrencePattern
+): Date {
+  const startDate = parseISO(startDateStr);
+  const {
+    recurrenceType,
+    daysOfWeek,
+    dayOfMonth,
+    weekOfMonth,
+    dayOfWeekMonthly,
+  } = series;
+
+  switch (recurrenceType) {
+    case "daily":
+    case "yearly":
+      return startDate;
+
+    case "weekdays": {
+      let candidate = startDate;
+      while (getDay(candidate) === 0 || getDay(candidate) === 6) {
+        candidate = addDays(candidate, 1);
+      }
+      return candidate;
+    }
+
+    case "weekly": {
+      if (daysOfWeek && daysOfWeek.length > 0) {
+        const currentDow = getDay(startDate);
+        const sortedDays = [...new Set(daysOfWeek)].sort((a, b) => a - b);
+        const matchingThisWeek = sortedDays.find((d) => d >= currentDow);
+        if (matchingThisWeek !== undefined) {
+          return addDays(startDate, matchingThisWeek - currentDow);
+        }
+        const firstDay = sortedDays[0] ?? 0;
+        return addDays(startDate, 7 - currentDow + firstDay);
+      }
+      return startDate;
+    }
+
+    case "monthly_date": {
+      if (dayOfMonth) {
+        const maxDaysThisMonth = new Date(
+          startDate.getFullYear(),
+          startDate.getMonth() + 1,
+          0
+        ).getDate();
+        const candidate = setDate(
+          startDate,
+          Math.min(dayOfMonth, maxDaysThisMonth)
+        );
+        if (!isBefore(candidate, startDate)) {
+          return candidate;
+        }
+        const nextMonth = addMonths(setDate(startDate, 1), 1);
+        const maxDaysNextMonth = new Date(
+          nextMonth.getFullYear(),
+          nextMonth.getMonth() + 1,
+          0
+        ).getDate();
+        return setDate(nextMonth, Math.min(dayOfMonth, maxDaysNextMonth));
+      }
+      return startDate;
+    }
+
+    case "monthly_weekday": {
+      if (weekOfMonth && dayOfWeekMonthly !== null) {
+        const candidate = getNthWeekdayOfMonth(
+          startDate,
+          weekOfMonth,
+          dayOfWeekMonthly
+        );
+        if (!isBefore(candidate, startDate)) {
+          return candidate;
+        }
+        const nextMonth = addMonths(setDate(startDate, 1), 1);
+        return getNthWeekdayOfMonth(nextMonth, weekOfMonth, dayOfWeekMonthly);
+      }
+      return startDate;
+    }
+
+    default:
+      return startDate;
+  }
+}
+
+/**
  * Return today's occurrence if the series has one due, else null.
  *
  * Occurrences before today are skipped rather than generated, so a series

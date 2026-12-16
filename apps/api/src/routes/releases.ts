@@ -32,6 +32,7 @@ import {
   TAURI_TARGET_MAP,
   TAURI_OS_TARGETS,
 } from "../validation/releases.js";
+import { safeEqual } from "../lib/oauth/crypto.js";
 
 const releasesRouter = new Hono();
 
@@ -46,7 +47,11 @@ async function verifyReleaseAuth(c: {
   const expectedSecret = process.env.RELEASE_SECRET;
 
   // Check release secret
-  if (releaseSecret && expectedSecret && releaseSecret === expectedSecret) {
+  if (
+    releaseSecret &&
+    expectedSecret &&
+    safeEqual(releaseSecret, expectedSecret)
+  ) {
     return;
   }
 

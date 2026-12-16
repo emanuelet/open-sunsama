@@ -20,6 +20,11 @@ import {
   getClientId,
   getClientSecret,
   parseOutlookEvent,
+  encodeOutlookSyncToken,
+  parseOutlookSyncToken,
+  isOutlookWindowCovered,
+  formatUtcCompactDate,
+  MAX_OUTLOOK_SYNC_TOKEN_LENGTH,
   OUTLOOK_COLORS,
   type OutlookCalendar,
   type OutlookEvent,
@@ -34,9 +39,12 @@ const MICROSOFT_TOKEN_URL =
   "https://login.microsoftonline.com/common/oauth2/v2.0/token";
 const GRAPH_API = "https://graph.microsoft.com/v1.0";
 
-const SCOPES = ["Calendars.Read", "Calendars.ReadWrite", "offline_access"].join(
-  " "
-);
+const SCOPES = [
+  "User.Read",
+  "Calendars.Read",
+  "Calendars.ReadWrite",
+  "offline_access",
+].join(" ");
 
 export class OutlookCalendarProvider implements CalendarProvider {
   getAuthUrl(state: string, redirectUri: string): string {
@@ -172,8 +180,26 @@ export class OutlookCalendarProvider implements CalendarProvider {
     let deltaLink: string | null;
 
     let url: string;
-    if (options.syncToken) {
-      url = options.syncToken;
+    let isFullSync = false;
+    let tokenWindow: { windowStart: string; windowEnd: string } | null = null;
+
+    // Microsoft Graph bakes the original startDateTime/endDateTime window into
+    // `@odata.deltaLink` and never advances it on incremental calls. Reuse the
+    // stored delta link only when its window still covers the requested range;
+    // otherwise start a fresh windowed delta so newly approaching events appear.
+    const parsedToken = parseOutlookSyncToken(options.syncToken);
+    const canReuseToken =
+      parsedToken !== null &&
+      (!options.timeMin ||
+        !options.timeMax ||
+        isOutlookWindowCovered(parsedToken, options.timeMin, options.timeMax));
+
+    if (canReuseToken) {
+      url = parsedToken.url;
+      tokenWindow = {
+        windowStart: parsedToken.windowStart,
+        windowEnd: parsedToken.windowEnd,
+      };
     } else {
       const params = new URLSearchParams({
         $top: "250",
@@ -194,6 +220,11 @@ export class OutlookCalendarProvider implements CalendarProvider {
         // subsequent calls — which our existing branch at the
         // event-loop below already handles.
         url = `${GRAPH_API}/me/calendars/${encodeURIComponent(calendarId)}/calendarView/delta?${params.toString()}`;
+        isFullSync = true;
+        tokenWindow = {
+          windowStart: formatUtcCompactDate(options.timeMin),
+          windowEnd: formatUtcCompactDate(options.timeMax),
+        };
       } else {
         url = `${GRAPH_API}/me/calendars/${encodeURIComponent(calendarId)}/events/delta?${params.toString()}`;
       }
@@ -243,10 +274,24 @@ export class OutlookCalendarProvider implements CalendarProvider {
       }
     } while (nextLink);
 
+    let nextSyncToken: string | null = null;
+    if (deltaLink) {
+      nextSyncToken = tokenWindow
+        ? encodeOutlookSyncToken(
+            deltaLink,
+            tokenWindow.windowStart,
+            tokenWindow.windowEnd
+          )
+        : deltaLink.length <= MAX_OUTLOOK_SYNC_TOKEN_LENGTH
+          ? deltaLink
+          : null;
+    }
+
     return {
       events,
       deleted,
-      nextSyncToken: deltaLink,
+      nextSyncToken,
+      isFullSync,
     };
   }
 

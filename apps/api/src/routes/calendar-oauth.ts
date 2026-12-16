@@ -12,6 +12,7 @@ import {
   calendars,
 } from "@open-sunsama/database";
 import { auth, type AuthVariables } from "../middleware/auth.js";
+import { isDatabaseError } from "../middleware/error.js";
 import { encrypt } from "../services/encryption.js";
 import {
   GoogleCalendarProvider,
@@ -365,9 +366,12 @@ calendarOAuthRouter.get(
               { timeMin, timeMax }
             );
 
-            // Upsert events (per-calendar attribution) and delete removed
+            // Reconcile deletions (including full-window snapshots) and upsert events
+            await deleteRemovedEvents(userId, syncResult.perCalendar, {
+              timeMin,
+              timeMax,
+            });
             await upsertEvents(userId, syncResult.perCalendar);
-            await deleteRemovedEvents(userId, syncResult.perCalendar);
 
             // Update sync status to idle
             await updateSyncStatus(accountId, "idle", syncResult.nextSyncToken);
@@ -401,10 +405,13 @@ calendarOAuthRouter.get(
         `${settingsUrl}?calendar=connected&provider=${providerName}`
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Unknown error";
-      console.error(`[Calendar OAuth] Error: ${message}`);
+      const rawMessage = err instanceof Error ? err.message : "Unknown error";
+      console.error(`[Calendar OAuth] Error: ${rawMessage}`);
+      const clientMessage = isDatabaseError(err)
+        ? "Failed to save calendar connection. Please try again."
+        : rawMessage;
       return c.redirect(
-        `${settingsUrl}?calendar=error&message=${encodeURIComponent(message)}`
+        `${settingsUrl}?calendar=error&message=${encodeURIComponent(clientMessage)}`
       );
     }
   }

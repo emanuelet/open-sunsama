@@ -28,15 +28,9 @@ import {
 } from "@open-sunsama/utils";
 import { auth, requireScopes, type AuthVariables } from "../middleware/auth.js";
 import { publishEvent } from "../lib/websocket/index.js";
-import {
-  format,
-  addDays,
-  addWeeks,
-  addMonths,
-  addYears,
-  setDate,
-  getDay,
-} from "date-fns";
+import { moveBlocksWithTasks } from "../services/task-blocks.js";
+import { findFirstOccurrenceOnOrAfter } from "../workers/recurring/utils.js";
+import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
 const taskSeriesRouter = new Hono<{ Variables: AuthVariables }>();
@@ -67,6 +61,7 @@ const createTaskSeriesSchema = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Invalid date format" })
       .optional(),
+    sourceTaskId: uuidSchema.optional(),
   })
   .refine(
     (data) => {
@@ -232,140 +227,6 @@ function formatDuration(mins: number): string {
   return `${hours} hr ${remaining} min`;
 }
 
-/**
- * Calculate the next occurrence date based on recurrence pattern
- */
-function _calculateNextOccurrence(
-  fromDate: Date,
-  series: {
-    recurrenceType: string;
-    frequency: number;
-    daysOfWeek: number[] | null;
-    dayOfMonth: number | null;
-    weekOfMonth: number | null;
-    dayOfWeekMonthly: number | null;
-  },
-  _timezone: string
-): Date {
-  const {
-    recurrenceType,
-    frequency,
-    daysOfWeek,
-    dayOfMonth,
-    weekOfMonth,
-    dayOfWeekMonthly,
-  } = series;
-  let nextDate = new Date(fromDate);
-
-  switch (recurrenceType) {
-    case "daily":
-      nextDate = addDays(nextDate, frequency);
-      break;
-
-    case "weekdays": {
-      // Skip to next weekday
-      let days = 1;
-      while (days <= 7) {
-        const candidate = addDays(nextDate, days);
-        const dayOfWeek = getDay(candidate);
-        if (dayOfWeek >= 1 && dayOfWeek <= 5) {
-          nextDate = candidate;
-          break;
-        }
-        days++;
-      }
-      break;
-    }
-
-    case "weekly": {
-      if (daysOfWeek && daysOfWeek.length > 0) {
-        // Find the next matching day of week
-        const currentDow = getDay(nextDate);
-        const sortedDays = [...daysOfWeek].sort((a, b) => a - b);
-
-        // Look for next day this week
-        const nextDayThisWeek = sortedDays.find((d) => d > currentDow);
-        if (nextDayThisWeek !== undefined) {
-          nextDate = addDays(nextDate, nextDayThisWeek - currentDow);
-        } else {
-          // Go to next week (or N weeks based on frequency) and get first day
-          const firstDay = sortedDays[0] ?? 0;
-          const daysUntilNextWeek = 7 - currentDow + firstDay;
-          const weeksToAdd = frequency - 1;
-          nextDate = addDays(nextDate, daysUntilNextWeek + weeksToAdd * 7);
-        }
-      } else {
-        nextDate = addWeeks(nextDate, frequency);
-      }
-      break;
-    }
-
-    case "monthly_date": {
-      if (dayOfMonth) {
-        nextDate = addMonths(nextDate, frequency);
-        // Set the day of month, handling months with fewer days
-        const maxDays = new Date(
-          nextDate.getFullYear(),
-          nextDate.getMonth() + 1,
-          0
-        ).getDate();
-        nextDate = setDate(nextDate, Math.min(dayOfMonth, maxDays));
-      }
-      break;
-    }
-
-    case "monthly_weekday": {
-      if (weekOfMonth && dayOfWeekMonthly !== null) {
-        nextDate = addMonths(nextDate, frequency);
-        // Find the Nth weekday of the month
-        nextDate = getNthWeekdayOfMonth(
-          nextDate,
-          weekOfMonth,
-          dayOfWeekMonthly
-        );
-      }
-      break;
-    }
-
-    case "yearly":
-      nextDate = addYears(nextDate, frequency);
-      break;
-  }
-
-  return nextDate;
-}
-
-/**
- * Get the Nth weekday of a given month
- */
-function getNthWeekdayOfMonth(
-  date: Date,
-  weekOfMonth: number,
-  dayOfWeek: number
-): Date {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-
-  if (weekOfMonth === 5) {
-    // "Last" occurrence - start from end of month
-    const lastDay = new Date(year, month + 1, 0);
-    let current = lastDay;
-    while (getDay(current) !== dayOfWeek) {
-      current = addDays(current, -1);
-    }
-    return current;
-  }
-
-  // Find first occurrence of the weekday
-  let first = new Date(year, month, 1);
-  while (getDay(first) !== dayOfWeek) {
-    first = addDays(first, 1);
-  }
-
-  // Add weeks to get to Nth occurrence
-  return addDays(first, (weekOfMonth - 1) * 7);
-}
-
 /** GET /task-series - List all task series (routines) */
 taskSeriesRouter.get(
   "/",
@@ -443,6 +304,24 @@ taskSeriesRouter.post(
     const data = c.req.valid("json");
     const db = getDb();
 
+    // If attaching an existing task as the first instance, verify ownership
+    // and ensure it isn't already linked to another series.
+    let sourceTask: typeof tasks.$inferSelect | undefined;
+    if (data.sourceTaskId) {
+      const [found] = await db
+        .select()
+        .from(tasks)
+        .where(and(eq(tasks.id, data.sourceTaskId), eq(tasks.userId, userId)))
+        .limit(1);
+      if (!found) {
+        throw new NotFoundError("Task", data.sourceTaskId);
+      }
+      if (found.seriesId) {
+        throw new ValidationError("Task is already part of a recurring series");
+      }
+      sourceTask = found;
+    }
+
     // Get user's timezone
     const [user] = await db
       .select({ timezone: users.timezone })
@@ -451,10 +330,35 @@ taskSeriesRouter.post(
       .limit(1);
     const timezone = user?.timezone || "UTC";
 
-    // Determine start date (default to today in user's timezone)
+    // Anchor on the explicit startDate, then the source task's scheduledDate,
+    // and only fall back to today when neither is set. Advance to the first
+    // date on or after the anchor that actually matches the recurrence rule.
     const now = new Date();
     const zonedNow = toZonedTime(now, timezone);
-    const startDate = data.startDate || format(zonedNow, "yyyy-MM-dd");
+    const anchorDate =
+      data.startDate ||
+      sourceTask?.scheduledDate ||
+      format(zonedNow, "yyyy-MM-dd");
+    const normalizedDaysOfWeek = data.daysOfWeek
+      ? [...new Set(data.daysOfWeek)].sort((a, b) => a - b)
+      : null;
+    const firstOccurrenceDate = format(
+      findFirstOccurrenceOnOrAfter(anchorDate, {
+        recurrenceType: data.recurrenceType,
+        frequency: data.frequency ?? 1,
+        daysOfWeek: normalizedDaysOfWeek,
+        dayOfMonth: data.dayOfMonth ?? null,
+        weekOfMonth: data.weekOfMonth ?? null,
+        dayOfWeekMonthly: data.dayOfWeekMonthly ?? null,
+      }),
+      "yyyy-MM-dd"
+    );
+
+    if (data.endDate && data.endDate < firstOccurrenceDate) {
+      throw new ValidationError(
+        "End date must be on or after the first occurrence"
+      );
+    }
 
     // Create the task series
     const [newSeries] = await db
@@ -466,16 +370,16 @@ taskSeriesRouter.post(
         estimatedMins: data.estimatedMins ?? null,
         priority: data.priority ?? "P2",
         recurrenceType: data.recurrenceType,
-        daysOfWeek: data.daysOfWeek ?? null,
+        daysOfWeek: normalizedDaysOfWeek,
         dayOfMonth: data.dayOfMonth ?? null,
         weekOfMonth: data.weekOfMonth ?? null,
         dayOfWeekMonthly: data.dayOfWeekMonthly ?? null,
         frequency: data.frequency ?? 1,
         startTime: data.startTime ?? null,
         timezone,
-        startDate,
+        startDate: firstOccurrenceDate,
         endDate: data.endDate ?? null,
-        lastGeneratedDate: startDate,
+        lastGeneratedDate: firstOccurrenceDate,
         isActive: true,
       })
       .returning();
@@ -484,35 +388,92 @@ taskSeriesRouter.post(
       throw new ValidationError("Failed to create task series");
     }
 
-    // Create the first task instance
-    const [maxPos] = await db
-      .select({ max: sql<number>`COALESCE(MAX(${tasks.position}), -1)` })
-      .from(tasks)
-      .where(and(eq(tasks.userId, userId), eq(tasks.scheduledDate, startDate)));
-    const position = (maxPos?.max ?? -1) + 1;
+    let firstTask: typeof tasks.$inferSelect | undefined;
+    if (sourceTask) {
+      // Link the existing task in place instead of spawning a duplicate.
+      const dateChanged = sourceTask.scheduledDate !== firstOccurrenceDate;
+      let nextPosition = sourceTask.position;
+      if (dateChanged) {
+        const [maxPos] = await db
+          .select({ max: sql<number>`COALESCE(MAX(${tasks.position}), -1)` })
+          .from(tasks)
+          .where(
+            and(
+              eq(tasks.userId, userId),
+              eq(tasks.scheduledDate, firstOccurrenceDate)
+            )
+          );
+        nextPosition = (maxPos?.max ?? -1) + 1;
+      }
 
-    const [firstTask] = await db
-      .insert(tasks)
-      .values({
-        userId,
-        title: data.title,
-        notes: data.notes ?? null,
-        scheduledDate: startDate,
-        estimatedMins: data.estimatedMins ?? null,
-        priority: data.priority ?? "P2",
-        position,
-        seriesId: newSeries.id,
-        seriesInstanceNumber: 1,
-      })
-      .returning();
+      const [linkedTask] = await db
+        .update(tasks)
+        .set({
+          seriesId: newSeries.id,
+          seriesInstanceNumber: 1,
+          scheduledDate: firstOccurrenceDate,
+          position: nextPosition,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(tasks.id, sourceTask.id), eq(tasks.userId, userId)))
+        .returning();
+      firstTask = linkedTask;
 
-    // Publish realtime events
-    publishEvent(userId, "task-series:created", { seriesId: newSeries.id });
-    if (firstTask) {
-      publishEvent(userId, "task:created", {
-        taskId: firstTask.id,
-        scheduledDate: firstTask.scheduledDate,
-      });
+      if (dateChanged && linkedTask) {
+        const moved = await moveBlocksWithTasks(
+          userId,
+          [{ taskId: sourceTask.id, from: sourceTask.scheduledDate }],
+          firstOccurrenceDate
+        );
+        if (moved > 0) {
+          publishEvent(userId, "timeblock:updated", { taskId: sourceTask.id });
+        }
+      }
+
+      publishEvent(userId, "task-series:created", { seriesId: newSeries.id });
+      if (firstTask) {
+        publishEvent(userId, "task:updated", {
+          taskId: firstTask.id,
+          scheduledDate: firstTask.scheduledDate,
+        });
+      }
+    } else {
+      // Create the first task instance
+      const [maxPos] = await db
+        .select({ max: sql<number>`COALESCE(MAX(${tasks.position}), -1)` })
+        .from(tasks)
+        .where(
+          and(
+            eq(tasks.userId, userId),
+            eq(tasks.scheduledDate, firstOccurrenceDate)
+          )
+        );
+      const position = (maxPos?.max ?? -1) + 1;
+
+      const [createdTask] = await db
+        .insert(tasks)
+        .values({
+          userId,
+          title: data.title,
+          notes: data.notes ?? null,
+          scheduledDate: firstOccurrenceDate,
+          estimatedMins: data.estimatedMins ?? null,
+          priority: data.priority ?? "P2",
+          position,
+          seriesId: newSeries.id,
+          seriesInstanceNumber: 1,
+        })
+        .returning();
+      firstTask = createdTask;
+
+      // Publish realtime events
+      publishEvent(userId, "task-series:created", { seriesId: newSeries.id });
+      if (firstTask) {
+        publishEvent(userId, "task:created", {
+          taskId: firstTask.id,
+          scheduledDate: firstTask.scheduledDate,
+        });
+      }
     }
 
     return c.json(

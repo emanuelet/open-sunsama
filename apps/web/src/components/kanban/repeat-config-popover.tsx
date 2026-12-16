@@ -1,5 +1,5 @@
 import * as React from "react";
-import { format } from "date-fns";
+import { format, isValid, parse } from "date-fns";
 import { Repeat, Check, Clock, X } from "lucide-react";
 import type {
   RecurrenceType,
@@ -237,6 +237,14 @@ interface RepeatConfigPopoverProps {
   onOpenChange?: (open: boolean) => void;
 }
 
+function resolveAnchorDate(startDate?: string): Date {
+  if (startDate) {
+    const parsed = parse(startDate, "yyyy-MM-dd", new Date());
+    if (isValid(parsed)) return parsed;
+  }
+  return new Date();
+}
+
 export function RepeatConfigPopover({
   title,
   initialConfig,
@@ -245,12 +253,17 @@ export function RepeatConfigPopover({
   open,
   onOpenChange,
 }: RepeatConfigPopoverProps) {
+  const anchorDate = React.useMemo(
+    () => resolveAnchorDate(initialConfig?.startDate),
+    [initialConfig?.startDate]
+  );
+
   // Form state
   const [recurrenceType, setRecurrenceType] = React.useState<RecurrenceType>(
     initialConfig?.recurrenceType ?? "weekly"
   );
   const [daysOfWeek, setDaysOfWeek] = React.useState<DayOfWeek[]>(
-    initialConfig?.daysOfWeek ?? [new Date().getDay() as DayOfWeek]
+    initialConfig?.daysOfWeek ?? [anchorDate.getDay() as DayOfWeek]
   );
   const [frequency, setFrequency] = React.useState(
     initialConfig?.frequency ?? 1
@@ -259,13 +272,13 @@ export function RepeatConfigPopover({
     initialConfig?.startTime ?? ""
   );
   const [dayOfMonth, setDayOfMonth] = React.useState(
-    initialConfig?.dayOfMonth ?? new Date().getDate()
+    initialConfig?.dayOfMonth ?? anchorDate.getDate()
   );
   const [weekOfMonth, setWeekOfMonth] = React.useState(
     initialConfig?.weekOfMonth ?? 1
   );
   const [dayOfWeekMonthly, setDayOfWeekMonthly] = React.useState<DayOfWeek>(
-    initialConfig?.dayOfWeekMonthly ?? (new Date().getDay() as DayOfWeek)
+    initialConfig?.dayOfWeekMonthly ?? (anchorDate.getDay() as DayOfWeek)
   );
 
   const handleDayToggle = (day: DayOfWeek) => {
@@ -284,7 +297,7 @@ export function RepeatConfigPopover({
       title,
       recurrenceType,
       frequency,
-      startDate: format(new Date(), "yyyy-MM-dd"),
+      startDate: initialConfig?.startDate ?? format(new Date(), "yyyy-MM-dd"),
     };
 
     // Only include startTime if it's set
@@ -493,12 +506,17 @@ function RepeatConfigForm({
   onSave,
   onCancel,
 }: RepeatConfigFormProps) {
+  const anchorDate = React.useMemo(
+    () => resolveAnchorDate(initialConfig?.startDate),
+    [initialConfig?.startDate]
+  );
+
   // Form state
   const [recurrenceType, setRecurrenceType] = React.useState<RecurrenceType>(
     initialConfig?.recurrenceType ?? "weekly"
   );
   const [daysOfWeek, setDaysOfWeek] = React.useState<DayOfWeek[]>(
-    initialConfig?.daysOfWeek ?? [new Date().getDay() as DayOfWeek]
+    initialConfig?.daysOfWeek ?? [anchorDate.getDay() as DayOfWeek]
   );
   const [frequency, setFrequency] = React.useState(
     initialConfig?.frequency ?? 1
@@ -507,13 +525,13 @@ function RepeatConfigForm({
     initialConfig?.startTime ?? ""
   );
   const [dayOfMonth, setDayOfMonth] = React.useState(
-    initialConfig?.dayOfMonth ?? new Date().getDate()
+    initialConfig?.dayOfMonth ?? anchorDate.getDate()
   );
   const [weekOfMonth, setWeekOfMonth] = React.useState(
     initialConfig?.weekOfMonth ?? 1
   );
   const [dayOfWeekMonthly, setDayOfWeekMonthly] = React.useState<DayOfWeek>(
-    initialConfig?.dayOfWeekMonthly ?? (new Date().getDay() as DayOfWeek)
+    initialConfig?.dayOfWeekMonthly ?? (anchorDate.getDay() as DayOfWeek)
   );
 
   const handleDayToggle = (day: DayOfWeek) => {
@@ -531,7 +549,7 @@ function RepeatConfigForm({
       title,
       recurrenceType,
       frequency,
-      startDate: format(new Date(), "yyyy-MM-dd"),
+      startDate: initialConfig?.startDate ?? format(new Date(), "yyyy-MM-dd"),
     };
 
     // Only include startTime if it's set
@@ -749,6 +767,7 @@ export function RepeatConfigDialog({
           </DialogTitle>
         </DialogHeader>
         <RepeatConfigForm
+          key={`${initialConfig?.startDate ?? ""}-${open ? "open" : "closed"}`}
           title={title}
           initialConfig={initialConfig}
           onSave={handleSave}

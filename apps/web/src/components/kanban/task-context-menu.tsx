@@ -222,13 +222,15 @@ export function TaskContextMenu({
   };
 
   const handleRepeatSave = async (config: CreateTaskSeriesInput) => {
-    // Create a series with task details
+    // Attach this existing task as the first instance instead of spawning a duplicate
     await createTaskSeries.mutateAsync({
       ...config,
       title: task.title,
       notes: task.notes ?? undefined,
       priority: task.priority,
       estimatedMins: task.estimatedMins ?? undefined,
+      startDate: task.scheduledDate ?? config.startDate,
+      sourceTaskId: task.id,
     });
   };
 
@@ -405,6 +407,7 @@ export function TaskContextMenu({
             notes: task.notes ?? undefined,
             priority: task.priority,
             estimatedMins: task.estimatedMins ?? undefined,
+            startDate: task.scheduledDate ?? undefined,
           }}
           onSave={handleRepeatSave}
           open={repeatDialogOpen}

@@ -799,8 +799,12 @@ export function useCompleteTask() {
       // Log the completion on the day it actually happened: if the task was
       // scheduled for a different day (e.g. tomorrow), move it to today so it
       // lands in today's Done list rather than staying on its planned day.
+      // Recurring instances stay on their scheduled occurrence date so
+      // completing an upcoming occurrence never duplicates or collides with
+      // today's instance of the same series.
       const today = format(new Date(), "yyyy-MM-dd");
       if (
+        !completedTask.seriesId &&
         completedTask.scheduledDate &&
         completedTask.scheduledDate !== today
       ) {
@@ -829,11 +833,13 @@ export function useCompleteTask() {
       // "log completion on today" move (see mutationFn) in the optimistic
       // cache, and remember the original day so undo can restore it.
       let originalScheduledDate = previousTask?.scheduledDate ?? null;
+      let originalSeriesId = previousTask?.seriesId ?? null;
       if (!previousTask) {
         for (const [, list] of previousQueries) {
           const found = list?.find((t) => t.id === id);
           if (found) {
             originalScheduledDate = found.scheduledDate;
+            originalSeriesId = found.seriesId;
             break;
           }
         }
@@ -841,7 +847,10 @@ export function useCompleteTask() {
 
       const today = format(new Date(), "yyyy-MM-dd");
       const movedFromDate =
-        completed && originalScheduledDate && originalScheduledDate !== today
+        completed &&
+        !originalSeriesId &&
+        originalScheduledDate &&
+        originalScheduledDate !== today
           ? originalScheduledDate
           : null;
 

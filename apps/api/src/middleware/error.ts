@@ -24,6 +24,44 @@ function formatZodErrors(error: ZodError): Record<string, string[]> {
 }
 
 /**
+ * Detect Drizzle / Postgres query errors whose message contains raw SQL and
+ * bound parameters (e.g. `Failed query: insert into ... params: ...`).
+ */
+export function isDatabaseError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const candidate = err as {
+    name?: unknown;
+    message?: unknown;
+    query?: unknown;
+  };
+  if (candidate.name === "DrizzleQueryError") return true;
+  if (typeof candidate.query === "string") return true;
+  if (
+    typeof candidate.message === "string" &&
+    /^Failed query:/i.test(candidate.message)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Return an error message safe to send to API clients.
+ * Always hides raw SQL/query errors, and hides arbitrary unexpected errors
+ * unless explicitly running in development or test mode.
+ */
+export function toSafeErrorMessage(
+  err: unknown,
+  fallback = "Internal server error"
+): string {
+  if (isDatabaseError(err)) return fallback;
+  const isDevOrTest =
+    process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
+  if (!isDevOrTest) return fallback;
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
+/**
  * Global error handler middleware
  * Converts various error types to consistent API responses
  */
@@ -89,17 +127,14 @@ export const errorHandler: ErrorHandler = (err, c: Context) => {
     );
   }
 
-  // Handle unknown errors
-  const isProduction = process.env.NODE_ENV === "production";
-
+  // Handle unknown errors — hide internal details outside explicit dev/test,
+  // and never expose raw SQL queries or parameters.
   return c.json(
     {
       success: false,
       error: {
         code: "INTERNAL_ERROR",
-        message: isProduction
-          ? "Internal server error"
-          : err.message || "Unknown error",
+        message: toSafeErrorMessage(err),
         statusCode: 500,
       },
     },

@@ -95,6 +95,68 @@ export const OUTLOOK_COLORS: Record<string, string> = {
   maxColor: "#0078D4",
 };
 
+export const MAX_OUTLOOK_SYNC_TOKEN_LENGTH = 500;
+
+export interface ParsedOutlookSyncToken {
+  windowStart: string;
+  windowEnd: string;
+  url: string;
+}
+
+/** Format a Date as compact UTC YYYYMMDD for storing a deltaLink's fixed window. */
+export function formatUtcCompactDate(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}${m}${d}`;
+}
+
+/**
+ * Wrap an Outlook `@odata.deltaLink` with the UTC date window `[windowStart, windowEnd]`
+ * that Microsoft Graph baked into it when the delta was created. Returns null if the
+ * combined value would exceed the `calendars.sync_token` varchar(500) column.
+ */
+export function encodeOutlookSyncToken(
+  deltaLink: string,
+  windowStart: string,
+  windowEnd: string
+): string | null {
+  const encoded = `${windowStart}:${windowEnd}|${deltaLink}`;
+  return encoded.length <= MAX_OUTLOOK_SYNC_TOKEN_LENGTH ? encoded : null;
+}
+
+/**
+ * Parse a windowed Outlook sync token. Legacy bare URLs (stored before window tracking)
+ * return null so the next sync refreshes into a tracked sliding window.
+ */
+export function parseOutlookSyncToken(
+  token: string | undefined
+): ParsedOutlookSyncToken | null {
+  if (!token) return null;
+  const match = /^(\d{8}):(\d{8})\|(https?:\/\/.+)$/.exec(token);
+  if (!match) return null;
+  return {
+    windowStart: match[1]!,
+    windowEnd: match[2]!,
+    url: match[3]!,
+  };
+}
+
+/**
+ * True when the stored deltaLink's fixed window still covers the requested
+ * `[timeMin, timeMax]` range. Once the rolling horizon moves past `windowEnd`
+ * (or a wider sync asks before `windowStart`), a fresh windowed delta is needed.
+ */
+export function isOutlookWindowCovered(
+  stored: Pick<ParsedOutlookSyncToken, "windowStart" | "windowEnd">,
+  timeMin: Date,
+  timeMax: Date
+): boolean {
+  const reqStart = formatUtcCompactDate(timeMin);
+  const reqEnd = formatUtcCompactDate(timeMax);
+  return stored.windowStart <= reqStart && stored.windowEnd >= reqEnd;
+}
+
 /**
  * Get Microsoft OAuth client ID from environment
  */

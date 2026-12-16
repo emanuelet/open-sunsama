@@ -11,6 +11,11 @@ export const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2MB
 export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024; // 10MB
 
 /**
+ * Stored avatars are AVATAR_SIZE x AVATAR_SIZE WebP
+ */
+export const AVATAR_SIZE = 512;
+
+/**
  * Allowed MIME types for avatars (images only)
  */
 export const ALLOWED_AVATAR_TYPES = [

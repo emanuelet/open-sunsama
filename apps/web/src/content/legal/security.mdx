@@ -1,8 +1,10 @@
 # Security and Data Protection
 
-**Last updated: December 25, 2026**
+**Last updated: December 27, 2026**
 
-Open Sunsama stores passwords as bcrypt hashes (cost 12), stores API keys and OAuth tokens only as SHA-256 hashes, and encrypts calendar and integration tokens with AES-256-GCM. All of the code that does this is public on [GitHub](https://github.com/kaijiabo/open-sunsama), so you can read exactly how your data is handled, or run your own copy on your own server.
+Open Sunsama is an independent, source-available daily planner built and maintained by Kai Feng and Circo, Inc. It is not affiliated with or endorsed by Sunsama. Open Sunsama never requests access to your email—calendar sync requests calendar permissions only. Its hosted MCP server (`https://api.opensunsama.com/mcp`) holds a [Glama A quality and security rating](https://glama.ai/mcp/servers/kaijiabo/open-sunsama), macOS desktop builds are Apple Developer ID signed and notarized with Hardened Runtime, and all authentication, encryption, and API code is public on [GitHub](https://github.com/kaijiabo/open-sunsama).
+
+Open Sunsama stores passwords as bcrypt hashes (cost 12), stores API keys and OAuth tokens only as SHA-256 hashes, and encrypts calendar and integration tokens with AES-256-GCM. Because the code is public, you can verify every line of how your data is handled, or run your own copy on your own server.
 
 ## How is my account protected?
 
@@ -22,14 +24,22 @@ Every agent or script gets only the access you grant it, and you can revoke it a
 
 - **OAuth 2.1 with PKCE (S256) is required** for every MCP client, such as Claude or ChatGPT. Requests without it are rejected.
 - **Keys are compared in constant time**, which blocks timing attacks.
-- **Scopes are separate for reading and writing**: `tasks:read`, `tasks:write`, `time-blocks:read`, `time-blocks:write`, `calendar:read`, `user:read` and `user:write`.
+- **Scopes are separate for reading and writing**: `tasks:read`, `tasks:write`, `time-blocks:read`, `time-blocks:write`, `calendar:read`, `ideas:read`, `ideas:write`, `user:read` and `user:write`.
+- **Every MCP tool carries explicit safety hints** (`readOnlyHint` or `destructiveHint`), and connected apps can be revoked in one click under **Settings → MCP**.
 
 ## How is calendar data protected?
 
+- **We never request email access.** Connecting Google, Outlook or iCloud grants calendar permissions only—Open Sunsama cannot read, send or store your emails.
 - **Google, Outlook and iCloud tokens are encrypted at rest** with AES-256-GCM, with a random IV for every value.
 - **We request only the calendar permissions the app uses.** The [privacy policy](/privacy) lists each Google permission and what it is for.
 - **Disconnecting a calendar deletes its tokens, calendars and events** from our database right away.
 - **We do not use calendar data to train AI models**, and we do not sell it or use it for ads.
+
+## How are the desktop apps verified?
+
+- **macOS builds are signed and notarized by Apple** with an Apple Developer ID certificate (Circo, Inc., Team ID `DQVMM49PG9`) and Hardened Runtime enabled.
+- **Auto-updates are cryptographically signed** with an Ed25519 key and verified before installation.
+- **Release notes and source code are public** on [GitHub Releases](https://github.com/kaijiabo/open-sunsama/releases), and desktop installers are served from [/download](/download).
 
 ## Where is my data stored?
 

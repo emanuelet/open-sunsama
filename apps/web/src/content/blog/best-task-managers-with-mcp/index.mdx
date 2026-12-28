@@ -2,7 +2,7 @@ export const frontmatter = {
   title: "Best Task Managers With MCP for Claude and ChatGPT (2026)",
   description: "Which to-do apps have a real MCP server in 2026? We checked Todoist, Sunsama, TickTick, Akiflow, Open Sunsama and more: URLs, setup, what the AI can do.",
   date: "2026-09-24",
-  updated: "2026-12-14",
+  updated: "2026-12-27",
   author: "Open Sunsama Team",
   tags: ["mcp", "ai", "claude", "chatgpt", "task-management", "comparison"],
   readingTime: 11,
@@ -65,7 +65,7 @@ Here is what each app offers today. "Official" means the company runs the server
 | --- | --- | --- | --- | --- | --- |
 | Open Sunsama | Yes (51 tools) | `https://api.opensunsama.com/mcp` | Tasks, projects, subtasks, time blocks, Ideas boards, synced meetings (read-only) | Yes, with API keys | Yes (Docker) |
 | Todoist | Yes | `https://ai.todoist.net/mcp` | Tasks, projects, activity log | Yes | No |
-| Sunsama | Yes | `https://api.sunsama.com/mcp` | Tasks, notes, channels, comments | No | No |
+| Sunsama | Yes | `https://api.sunsama.com/mcp` | Tasks, notes, channels, comments, calendar/timeboxing | No | No |
 | TickTick | Yes | `https://mcp.ticktick.com` | Tasks, lists, habits, focus records | Yes (narrow) | No |
 | Akiflow | Yes | `https://mcp.akiflow.com/mcp` | Tasks, calendar, time slots, meeting notes | Not checked | No |
 | Notion | Yes | `https://mcp.notion.com/mcp` | Pages, databases, comments | Yes | No |
@@ -79,7 +79,7 @@ Here is what each app offers today. "Official" means the company runs the server
 
 ## How we checked each server
 
-We read each company's own MCP docs, help pages and changelogs on 24 September 2026. For each app we noted the server URL, how you sign in, what the tools can touch and any plan limits. Where we could not confirm a fact, we left it out or marked it "not checked".
+We read each company's own MCP docs, help pages and changelogs in September 2026 and refreshed the table and Open Sunsama details on 27 December 2026. For each app we noted the server URL, how you sign in, what the tools can touch and any plan limits. Where we could not confirm a fact, we left it out or marked it "not checked".
 
 We also looked for what people complain about on Reddit and in public roadmaps. Lost logins, missing tools and read-only access came up the most.
 
@@ -99,7 +99,7 @@ Most servers here use OAuth. You sign in on the app's own page, and the AI gets 
 
 <DemoVideo id="ai" />
 
-**What it does well:** Open Sunsama is an open-source daily planner with a hosted MCP server at `https://api.opensunsama.com/mcp`. You paste the URL, sign in with OAuth and click **Allow access**. It works in Claude (web, desktop, mobile and Claude Code), ChatGPT, Cursor, VS Code and any other MCP client.
+**What it does well:** Open Sunsama (v1.2.11, with native desktop reminders and calendar-to-task conversion) is an open-source daily planner with a hosted MCP server at `https://api.opensunsama.com/mcp` (rated A on [Glama](https://glama.ai/mcp/servers/kaijiabo/open-sunsama)). You paste the URL, sign in with OAuth 2.1 and click **Allow access**. It works in Claude (web, desktop, mobile and Claude Code), ChatGPT, Cursor, VS Code and any other MCP client.
 
 The server has 51 tools (9 for tasks, 4 for projects, 7 for time blocks, 1 for synced calendar events, 23 for Ideas boards, 5 for subtasks, and 2 for your profile). Your AI can list and create tasks, group them into projects, add subtasks, move work between days and reorder a day.
 
@@ -147,7 +147,7 @@ The AI can create tasks and projects, edit them and complete them. It can also r
 
 **Best for:** Sunsama users who want Claude or ChatGPT to work with their existing board.
 
-**What it does well:** Sunsama runs a hosted server at `https://api.sunsama.com/mcp` with OAuth. It is in ChatGPT's plugin directory, so you can add it without developer mode. Its [help page](https://help.sunsama.com/docs/mcp-model-context-protocol) also covers Claude, Claude Desktop, Cursor, Claude Code and Notion agents.
+**What it does well:** Sunsama runs a hosted server at `https://api.sunsama.com/mcp` with OAuth. It is in ChatGPT's plugin directory, so you can add it without developer mode. Its [help page](https://help.sunsama.com/docs/ai/mcp/) also covers Claude, Claude Desktop, Cursor, Claude Code and Notion agents.
 
 The server left beta in August 2026. Since then Sunsama has added tools to edit task notes, manage channels and read and post comments.
 

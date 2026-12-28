@@ -2,7 +2,7 @@ export const frontmatter = {
   title: "Sunsama API (2026): What Exists and What to Use Instead",
   description: "Does Sunsama have an API? Not a public REST API. Here is what works in 2026 (MCP, Zapier, unofficial wrappers), the risks, and planners with a real API.",
   date: "2026-10-11",
-  updated: "2026-12-14",
+  updated: "2026-12-27",
   author: "Open Sunsama Team",
   tags: ["api", "sunsama", "mcp", "developers"],
   readingTime: 8,
@@ -57,7 +57,7 @@ If you need a real Sunsama API, our pick is [Open Sunsama](/alternative/sunsama)
 | **sunsama-api (community)** | No | Email and password, or session token | Hobby scripts | Internal API; can break any day |
 | **mcp-sunsama (community)** | No | Email and password | Nothing new: archived in March 2026 | Uses the same internal API |
 
-Sources: [Sunsama MCP docs](https://help.sunsama.com/docs/integrations/mcp), [Sunsama pricing](https://www.sunsama.com/pricing), [sunsama-api](https://github.com/robertn702/sunsama-api) and [mcp-sunsama](https://github.com/robertn702/mcp-sunsama), checked November 2026.
+Sources: [Sunsama MCP docs](https://help.sunsama.com/docs/ai/mcp/), [Sunsama pricing](https://www.sunsama.com/pricing), [sunsama-api](https://github.com/robertn702/sunsama-api) and [mcp-sunsama](https://github.com/robertn702/mcp-sunsama), re-checked December 2026.
 
 ## Why doesn't Sunsama have a public API?
 
@@ -104,8 +104,8 @@ If an API is a must, pick a planner that publishes one. Open Sunsama is built fo
 
 Open Sunsama plans your day like Sunsama does. You get a kanban board of days, time blocking on Google, Outlook or iCloud calendars, a focus timer and rollover. Then it opens every part of that to your own code.
 
-- **A public REST API.** Tasks, subtasks and time blocks, documented at [/docs/api/authentication](/docs/api/authentication).
-- **API keys with scopes.** Create a key in Settings, then pick read or write access for tasks, time blocks, calendar events and your profile.
+- **A public REST API.** Tasks, projects, subtasks, time blocks, Ideas boards and synced calendar events, documented at [/docs/api/authentication](/docs/api/authentication).
+- **API keys with scopes.** Create a key in Settings, then pick read or write access for tasks, time blocks, calendar events, Ideas boards and your profile.
 - **A hosted MCP server.** OAuth 2.1 sign-in for Claude, ChatGPT, Cursor and any MCP client, with 51 tools (Glama A-rated).
 - **Public code.** Read it on [GitHub](https://github.com/kaijiabo/open-sunsama), or [self-host it with Docker](/docs/self-hosting/docker).
 

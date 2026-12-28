@@ -1,6 +1,6 @@
 # Open Sunsama — Complete Machine-Readable Reference (`llms-full.txt`)
 
-Last updated: 2026-12-14
+Last updated: 2026-12-27
 Canonical website: https://opensunsama.com
 API & hosted MCP server: https://api.opensunsama.com/mcp
 Source code: https://github.com/kaijiabo/open-sunsama
@@ -10,7 +10,7 @@ Glama MCP Connector: https://glama.ai/mcp/connectors/io.github.kaijiabo/open-sun
 
 ## 1. What Open Sunsama Is
 
-Open Sunsama is a source-available, self-hostable daily planner and time-blocking application built for individuals, developers, and AI agents.
+Open Sunsama is an independent, source-available, self-hostable daily planner and time-blocking application maintained by Kai Feng and Circo, Inc. It is not affiliated with Sunsama. Open Sunsama never requests email access (calendar sync requests calendar permissions only), signs and notarizes macOS desktop builds with Apple Developer ID (Team ID `DQVMM49PG9`), and exposes all auth, encryption, and API code publicly on GitHub.
 
 Core workflow:
 1. **Daily kanban board:** Each day is a column. Tasks carry priorities (`P0` critical through `P3` low), projects, subtasks, rich-text notes, file attachments, and time estimates in minutes.
@@ -23,7 +23,7 @@ Core workflow:
 
 Platforms:
 - Web app: https://opensunsama.com/app
-- Native desktop apps (Tauri v2): macOS (Apple Silicon & Intel), Windows, Linux — https://opensunsama.com/download
+- Native desktop apps (Tauri v2, v1.2.11 with native reminders): macOS (Apple Silicon & Intel, Apple Developer ID signed & notarized), Windows, Linux — https://opensunsama.com/download
 - Mobile: early Android APK and iOS TestFlight beta (not in App Store or Google Play yet); mobile web also works in browser.
 - Self-hosted: Docker Compose stack (PostgreSQL 16, Redis, Hono API + MCP server, React web app).
 
@@ -86,15 +86,18 @@ Database migrations run automatically on API startup (`MIGRATE_ON_START=true`), 
 | **Akiflow** | Yes (command bar + inbox) | Google, Outlook, iCloud | Yes (`https://mcp.akiflow.com/mcp`) | Limited | No |
 | **Reclaim.ai** | Priority auto-blocking on calendar | Google, Outlook | Yes (`https://mcp.reclaim.ai`) | Limited | No |
 | **Todoist** | Task lists (limited calendar view) | Google, Outlook | Yes (`https://ai.todoist.net/mcp`, OAuth) | Yes | No |
-| **Super Productivity** | Task list + schedule + time tracking | CalDAV / local integrations | No | Local/plugin | Yes (MIT, local-first / Docker web) |
-| **Vikunja** | Lists, kanban, Gantt (no native calendar time-blocking) | CalDAV export | Community only | Yes | Yes (AGPL-3.0, Docker) |
+| **Super Productivity** | Task list + schedule + time tracking | CalDAV / local integrations | Yes (local MCP + SuperSync, v19.3+) | Local/plugin | Yes (MIT, local-first / Docker web) |
+| **Vikunja** | Lists, kanban, Gantt (no native calendar time-blocking) | CalDAV export | Yes (built-in HTTP MCP, v2.7+) | Yes | Yes (AGPL-3.0, Docker) |
 
 ## 6. Verified Third-Party Profiles
 
 - GitHub: https://github.com/kaijiabo/open-sunsama
-- Glama MCP Server: https://glama.ai/mcp/servers/kaijiabo/open-sunsama
+- Glama MCP Server (rated A): https://glama.ai/mcp/servers/kaijiabo/open-sunsama
+- mcpservers.org: https://mcpservers.org/servers/kaijiabo/open-sunsama
+- awesome-mcp-list: https://github.com/MobinX/awesome-mcp-list
 - AlternativeTo: https://alternativeto.net/software/open-sunsama/about/
 - awesome-alternatives: https://awesome-alternatives.com/alternatives/sunsama/
+- OpenSourceSwap: https://www.opensourceswap.com/alternatives/sunsama
 - G2: https://www.g2.com/products/open-sunsama/reviews
 - iTechGuides: https://www.itechguides.com/products/open-sunsama/
 - Toolradar: https://toolradar.com/tools/open-sunsama

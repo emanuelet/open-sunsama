@@ -79,7 +79,17 @@ export const openSource = {
       { method: "GET", path: "/time-blocks?date=2026-09-24" },
       { method: "POST", path: "/time-blocks" },
     ],
-    scopes: ["tasks:read", "tasks:write", "time-blocks:read", "time-blocks:write", "calendar:read", "user:read", "user:write"],
+    scopes: [
+      "tasks:read",
+      "tasks:write",
+      "time-blocks:read",
+      "time-blocks:write",
+      "calendar:read",
+      "ideas:read",
+      "ideas:write",
+      "user:read",
+      "user:write",
+    ],
     prompts: [
       "Plan my afternoon around my meetings.",
       "Move what I didn't finish today to tomorrow.",
@@ -87,10 +97,12 @@ export const openSource = {
     ],
     toolGroups: [
       { label: "Tasks", count: 9 },
+      { label: "Projects", count: 4 },
       { label: "Time blocks", count: 7 },
+      { label: "Calendar events (read-only)", count: 1 },
+      { label: "Ideas boards", count: 23 },
       { label: "Subtasks", count: 5 },
       { label: "Profile", count: 2 },
-      { label: "Calendar events (read-only)", count: 1 },
     ],
     codeLines: [
       `$ git clone ${GITHUB}.git`,
@@ -123,12 +135,12 @@ export const openSource = {
     { name: "Kanboard", repo: "https://github.com/kanboard/kanboard", site: "https://kanboard.org" },
     { name: "Planka", repo: "https://github.com/plankanban/planka", site: "https://planka.app" },
   ],
-  checked: "September 24, 2026",
+  checked: "December 27, 2026",
 };
 
 export default defineMarketingPage({
   path: "/open-source-task-manager",
-  updated: "2026-12-13",
+  updated: "2026-12-27",
   seo: {
     title: "Open Source Task Manager and Daily Planner",
     description:
@@ -339,19 +351,19 @@ export default defineMarketingPage({
         {
           feature: "MCP for AI agents",
           cells: [
-            { mark: "yes", text: "Hosted, OAuth, 51 tools" },
+            { mark: "yes", text: "Hosted, OAuth 2.1, 51 tools (Glama A)" },
+            { mark: "yes", text: "Built-in HTTP MCP (v2.7+)" },
+            { mark: "yes", text: "Local MCP + SuperSync (v19.3+)" },
+            { mark: "yes", text: "Built in (stdio & HTTP)" },
             { mark: "partial", text: "Community servers" },
-            { mark: "partial", text: "Community plugins" },
-            { mark: "yes", text: "Built in, 59 tools" },
-            { mark: "no", text: "None found" },
-            { mark: "no", text: "None found" },
+            { mark: "partial", text: "Community servers" },
           ],
         },
         {
           feature: "Phone",
           cells: [
-            { mark: "partial", text: "Mobile web app" },
-            { mark: "partial", text: "Web app (PWA)" },
+            { mark: "partial", text: "Mobile web, early Android APK & iOS TestFlight" },
+            { mark: "partial", text: "Web app (PWA), Android beta" },
             { mark: "yes", text: "Android, iOS" },
             { mark: "partial", text: "Web app (PWA)" },
             { mark: "partial", text: "Mobile web" },
@@ -361,24 +373,24 @@ export default defineMarketingPage({
         {
           feature: "Latest release",
           cells: [
-            { text: "v1.0.13, Sep 24, 2026" },
-            { text: "v2.6.0, Aug 31, 2026" },
-            { text: "v19.1.0, Sep 19, 2026" },
-            { text: "v1.5.0, Sep 16, 2026" },
-            { text: "v1.2.54, Aug 29, 2026" },
-            { text: "v2.2.1, Aug 10, 2026" },
+            { text: "v1.2.11, Dec 25, 2026" },
+            { text: "v2.8.0, Nov 5, 2026" },
+            { text: "v20.1.0, Nov 21, 2026" },
+            { text: "v2.1.1, Nov 17, 2026" },
+            { text: "v1.2.58, Nov 21, 2026" },
+            { text: "v2.3.1, Nov 5, 2026" },
           ],
         },
       ],
       sources:
-        "Facts come from each project's license file, README, docs and GitHub releases: Vikunja ([code](https://github.com/go-vikunja/vikunja), [site](https://vikunja.io)), Super Productivity ([code](https://github.com/super-productivity/super-productivity), [site](https://super-productivity.com)), Tududi ([code](https://github.com/chrisvel/tududi), [site](https://tududi.com)), Kanboard ([code](https://github.com/kanboard/kanboard), [site](https://kanboard.org)) and Planka ([code](https://github.com/plankanban/planka), [site](https://planka.app)). Checked September 24, 2026.",
+        "Facts come from each project's license file, README, docs and GitHub releases: Vikunja ([code](https://github.com/go-vikunja/vikunja), [site](https://vikunja.io)), Super Productivity ([code](https://github.com/super-productivity/super-productivity), [site](https://super-productivity.com)), Tududi ([code](https://github.com/chrisvel/tududi), [site](https://tududi.com)), Kanboard ([code](https://github.com/kanboard/kanboard), [site](https://kanboard.org)) and Planka ([code](https://github.com/plankanban/planka), [site](https://planka.app)). Open Sunsama checked December 27, 2026; other projects checked November 23, 2026.",
     },
     {
       kind: "stats",
       id: "numbers",
       items: [
         { value: "1", label: "Command to self-host" },
-        { value: "47", label: "MCP tools" },
+        { value: "51", label: "MCP tools" },
         { value: "3", label: "Desktop apps" },
         { live: "github-stars", label: "GitHub stars" },
       ],

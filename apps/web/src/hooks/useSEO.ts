@@ -133,7 +133,7 @@ export const SEO_CONFIGS = {
   },
   security: {
     title: "Security and Data Protection",
-    description: "How Open Sunsama protects your data: bcrypt passwords, SHA-256 hashed API keys and OAuth tokens, AES-256-GCM encrypted calendar tokens, scoped AI agent access and self-hosting.",
+    description: "Independent and source-available (not affiliated with Sunsama). Never requests email access. Glama A MCP server, Apple-notarized macOS apps, AES-256-GCM calendar tokens, and Docker self-hosting.",
     canonical: "/security",
   },
   terms: {

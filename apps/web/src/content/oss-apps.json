@@ -17,12 +17,12 @@
         "spdx": "LicenseRef-Open-Sunsama-Non-Commercial",
         "name": "Open Sunsama Non-Commercial License"
       },
-      "stars": 232,
+      "stars": 245,
       "latestRelease": {
-        "version": "v1.2.10",
-        "date": "2026-12-14"
+        "version": "v1.2.11",
+        "date": "2026-12-25"
       },
-      "lastCommit": "2026-12-18",
+      "lastCommit": "2026-12-25",
       "primaryLanguage": "TypeScript",
       "platforms": [
         "web",
@@ -54,7 +54,7 @@
         "height": 1000,
         "source": "Captured from the Open Sunsama web app"
       },
-      "checkedAt": "2026-12-20",
+      "checkedAt": "2026-12-27",
       "notes": "Facts from .skills/seo-content/playbook.md section 3, updated 2026-11-23: early mobile app (Android APK, iOS TestFlight), not in the stores. Desktop app can't point at a self-hosted server."
     },
     {

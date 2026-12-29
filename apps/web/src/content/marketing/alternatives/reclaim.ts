@@ -60,7 +60,7 @@ export const extras: AlternativeExtras = { verdict, giveUps };
 
 export default defineMarketingPage({
   path: "/alternative/reclaim",
-  updated: "2026-09-24",
+  updated: "2026-12-14",
   seo: {
     title: "Reclaim.ai Alternative: Open Source, Any AI Agent",
     description:
@@ -74,7 +74,7 @@ export default defineMarketingPage({
     title: "The open-source Reclaim alternative",
     accent: "Reclaim alternative",
     answer:
-      "Open Sunsama is an open-source Reclaim.ai alternative. You place time blocks next to your meetings, or ask any AI agent to plan them. It works with iCloud too, and you can self-host it.",
+      "Open Sunsama is an open-source Reclaim.ai alternative with 2-way sync across 3 calendars (Google, Outlook and iCloud) and 51 MCP tools for Claude, ChatGPT or Cursor. Place time blocks next to your meetings, or ask your AI agent to plan them, and self-host with 1 Docker Compose command.",
     media: {
       clip: "time-block",
       alt: "A task dragged onto Open Sunsama's day calendar next to meetings, then resized to fit",
@@ -310,7 +310,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions before you switch from Reclaim",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best Reclaim.ai alternative?",
@@ -357,7 +357,7 @@ export default defineMarketingPage({
       {
         question: "Is there a Reclaim alternative with a phone app?",
         answer:
-          "Open Sunsama runs in your phone's browser as a mobile web app, like Reclaim. If you need native phone apps, FlowSavvy, Motion, Morgen and Sunsama have them.",
+          "Open Sunsama's phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet. It also runs in your phone's browser, like Reclaim. If you need phone apps from the stores today, FlowSavvy, Motion, Morgen and Sunsama have them.",
       },
       LICENSE_FAQ,
     ],

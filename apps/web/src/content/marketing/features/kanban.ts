@@ -8,7 +8,7 @@ import { defineMarketingPage } from "../types";
 
 export default defineMarketingPage({
   path: "/features/kanban",
-  updated: "2026-09-24",
+  updated: "2026-12-14",
   seo: {
     title: "Kanban Board for Daily Planning, One Column a Day",
     description:
@@ -25,7 +25,7 @@ export default defineMarketingPage({
     title: "The kanban board for daily planning",
     accent: "for daily planning",
     answer:
-      "Open Sunsama is a personal kanban app where each day is a column. Drag tasks from your backlog into Today, see how many hours you planned, and move the rest of the week in seconds.",
+      "Open Sunsama is a personal kanban app where each day is 1 column, with 4 priority levels (P0–P3) and 51 MCP tools. Drag tasks from your backlog into Today, see total planned minutes, and reschedule your week in seconds.",
     media: {
       clip: "plan-day",
       alt: "Tasks dragged from the backlog into the Today column of the Open Sunsama board",
@@ -164,7 +164,7 @@ export default defineMarketingPage({
       heading: "Your AI agent can move cards on the board for you",
       lead: "Connect Claude, ChatGPT, Cursor or any MCP client with one URL. Your agent reads the board and moves tasks between days, just like you do.",
       body: [
-        "Open Sunsama has a hosted MCP server with 24 tools. Your agent can list a day, create tasks, reorder them and schedule them to another day or the backlog.",
+        "Open Sunsama has a hosted MCP server with 51 tools. Your agent can list a day, create tasks, reorder them and schedule them to another day or the backlog.",
         "Every change shows up live on your board. If you don't like a move, drag the card back.",
       ],
       prompts: [
@@ -185,7 +185,7 @@ export default defineMarketingPage({
       links: [
         { label: "Claude setup", href: "/docs/mcp/claude" },
         { label: "ChatGPT setup", href: "/docs/mcp/chatgpt" },
-        { label: "All 24 tools", href: "/features/ai-integration" },
+        { label: "All 51 tools", href: "/features/ai-integration" },
       ],
     },
     {
@@ -282,7 +282,10 @@ export default defineMarketingPage({
         {
           feature: "Phone",
           cells: [
-            { mark: "partial", text: "Mobile web app" },
+            {
+              mark: "partial",
+              text: "Early Android APK and iOS TestFlight; mobile web app",
+            },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
@@ -317,7 +320,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions about the kanban board",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best kanban board for daily planning?",
@@ -350,7 +353,7 @@ export default defineMarketingPage({
       {
         question: "Can I use the kanban board on my phone?",
         answer:
-          "Yes, in your phone's browser. Open Sunsama works as a mobile web app and syncs in real time. There is no native phone app yet; desktop apps are ready for Mac, Windows and Linux.",
+          "Yes, in your phone's browser. Open Sunsama works as a mobile web app and syncs in real time. The phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet; desktop apps are ready for Mac, Windows and Linux.",
         link: { label: "Get the desktop app", href: "/download" },
       },
       {
@@ -364,7 +367,7 @@ export default defineMarketingPage({
           "The code is public on GitHub. It uses a non-commercial license: you can read it, run it and self-host it for personal use. Companies need a commercial license.",
         link: {
           label: "See the code",
-          href: "https://github.com/ShadowWalker2014/open-sunsama",
+          href: "https://github.com/kaijiabo/open-sunsama",
         },
       },
     ],

@@ -83,14 +83,23 @@ export function useSEO(config: SEOConfig) {
     setMeta("og:description", description, true);
     setMeta("og:url", canonicalUrl, true);
     setMeta("og:type", ogType, true);
-    setMeta("og:image", ogImage || DEFAULT_OG_IMAGE, true);
+    const imageUrl = ogImage
+      ? new URL(ogImage, BASE_URL).href
+      : DEFAULT_OG_IMAGE;
+    setMeta("og:image", imageUrl, true);
+    setMeta("og:image:width", "1200", true);
+    setMeta("og:image:height", "630", true);
+    setMeta("og:image:alt", fullTitle, true);
     setMeta("og:site_name", SITE_NAME, true);
+    setMeta("og:locale", "en_US", true);
 
     // Twitter Card
+    setMeta("twitter:card", "summary_large_image");
     setMeta("twitter:title", fullTitle);
     setMeta("twitter:description", description);
     setMeta("twitter:url", canonicalUrl);
-    setMeta("twitter:image", ogImage || DEFAULT_OG_IMAGE);
+    setMeta("twitter:image", imageUrl);
+    setMeta("twitter:image:alt", fullTitle);
 
     // Cleanup function to restore defaults on unmount
     return () => {
@@ -109,9 +118,9 @@ export function useSEO(config: SEOConfig) {
 // Pre-defined SEO configs for common pages
 export const SEO_CONFIGS = {
   landing: {
-    title: "Open Sunsama",
+    title: "Daily Planner & Time Blocking App",
     description:
-      "Daily planning, done right. The open-source daily planner for time-blocking, focused work, and AI integration. Control it from any agent: Claude, ChatGPT, Cursor, or any MCP client.",
+      "Plan tasks, block time around meetings, and focus on one thing. Open Sunsama is a daily planner with public code, self-hosting, and access for any AI agent.",
     canonical: "/",
   },
   alternative: {
@@ -147,6 +156,12 @@ export const SEO_CONFIGS = {
     description:
       "Open Sunsama privacy policy. Learn how we handle your data with transparency and respect for your privacy.",
     canonical: "/privacy",
+  },
+  security: {
+    title: "Security and Data Protection",
+    description:
+      "Independent and source-available (not affiliated with Sunsama). Never requests email access. Glama A MCP server, Apple-notarized macOS apps, AES-256-GCM calendar tokens, and Docker self-hosting.",
+    canonical: "/security",
   },
   terms: {
     title: "Terms of Service",

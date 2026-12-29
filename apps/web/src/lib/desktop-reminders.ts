@@ -20,7 +20,9 @@ export function getDueDesktopReminders(
   const windowMs = reminderTimingMinutes * 60 * 1000;
 
   return blocks.filter((block) => {
+    if (block.taskCompletedAt != null) return false;
     const startMs = new Date(block.startTime).getTime();
+    if (Number.isNaN(startMs)) return false;
     const reminderAtMs = startMs - windowMs;
     const key = getDesktopReminderKey(block);
     return (

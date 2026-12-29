@@ -1,47 +1,62 @@
 # Open Sunsama
 
-> Open Sunsama is an open-source daily planner for time blocking and focused work. Plan tasks on a kanban board, block time on a calendar, work in focus mode, and control it all from any AI agent (Claude, ChatGPT, Cursor, Claude Code or any MCP client). It runs on the web, macOS, Windows, Linux and mobile, and you can self-host it.
+> Open Sunsama is a source-available, self-hostable daily planner and time-blocking app built for both humans and AI agents. Plan tasks on a daily kanban board, drag tasks onto a calendar synced two-way with Google Calendar, Outlook, and iCloud, work in distraction-free focus mode with a timer, and manage everything from Claude, ChatGPT, Cursor, Claude Code, or any MCP client via a hosted OAuth 2.1 MCP server with 51 tools (`https://api.opensunsama.com/mcp`, Glama A-rated, Official MCP Registry `io.github.kaijiabo/open-sunsama`) and a public REST API. Runs on the web and desktop (macOS, Windows, Linux); mobile is an early Android APK and iOS TestFlight beta. Self-host in 1 command with Docker Compose. License: custom non-commercial source-available (commercial use requires an enterprise license).
 
-## Product
+Complete machine-readable reference (all 51 MCP tools, REST API summary, self-hosting guide, and competitor comparison): [llms-full.txt](https://opensunsama.com/llms-full.txt)
 
-- [Home](https://opensunsama.com/): What Open Sunsama is and how daily planning works in it
-- [Download](https://opensunsama.com/download): Desktop apps for macOS, Windows and Linux
-- [Open-source task manager](https://opensunsama.com/open-source-task-manager): Why it is open source and how to self-host it
+## Product & Entity Links
 
-## Features
+- [Home](https://opensunsama.com/): Overview of Open Sunsama daily planning, time blocking, and AI agent integration
+- [Download](https://opensunsama.com/download): Desktop installers for macOS (Apple Silicon & Intel), Windows, and Linux
+- [Open-source task manager](https://opensunsama.com/open-source-task-manager): Architecture, license, and 1-command Docker self-hosting
+- [Security](https://opensunsama.com/security): Encryption, OAuth 2.1, scoped API keys, and calendar data handling
+- [GitHub repository](https://github.com/kaijiabo/open-sunsama): Source code, issues, and releases
+- [Glama MCP server (A-rated)](https://glama.ai/mcp/servers/kaijiabo/open-sunsama): Official MCP quality listing
 
-- [Kanban board](https://opensunsama.com/features/kanban): Plan each day as a column of tasks
-- [Time blocking](https://opensunsama.com/features/time-blocking): Drag tasks onto a calendar timeline
-- [Focus mode](https://opensunsama.com/features/focus-mode): Work on one task with a timer
-- [AI integration](https://opensunsama.com/features/ai-integration): Control your planner from any AI agent over MCP
-- [Command palette](https://opensunsama.com/features/command-palette): Keyboard-first navigation with Cmd+K
-- [Calendar sync](https://opensunsama.com/features/calendar-sync): Two-way sync with Google Calendar, Outlook and iCloud
+## Core Features
 
-## Docs
+- [AI integration & MCP](https://opensunsama.com/features/ai-integration): 51 MCP tools over OAuth 2.1 for Claude, ChatGPT, Cursor, and Claude Code
+- [Calendar sync](https://opensunsama.com/features/calendar-sync): Two-way sync with Google Calendar, Microsoft Outlook, and Apple iCloud
+- [Time blocking](https://opensunsama.com/features/time-blocking): Drag tasks from your daily kanban onto your real calendar
+- [Kanban board](https://opensunsama.com/features/kanban): Each day is a column with priorities (P0–P3), projects, subtasks, and rollover
+- [Focus mode](https://opensunsama.com/features/focus-mode): Single-task timer tracking actual vs. estimated minutes
+- [Command palette](https://opensunsama.com/features/command-palette): Keyboard-first planning with Cmd+K and single-key shortcuts
 
-- [Getting started](https://opensunsama.com/docs/getting-started): Set up your account and plan your first day
-- [MCP overview](https://opensunsama.com/docs/mcp/overview): Connect Claude, ChatGPT, Cursor and other agents with one URL and OAuth
-- [Connect Claude](https://opensunsama.com/docs/mcp/claude): Add Open Sunsama as a Claude connector
-- [Connect ChatGPT](https://opensunsama.com/docs/mcp/chatgpt): Add Open Sunsama to ChatGPT
-- [REST API: tasks](https://opensunsama.com/docs/api/tasks): Create and update tasks from code
-- [Self-hosting with Docker](https://opensunsama.com/docs/self-hosting/docker): Run your own instance
+## Documentation
 
-## Comparisons
+- [Quick start](https://opensunsama.com/docs/getting-started): Account setup, first tasks, and keyboard shortcuts
+- [MCP overview](https://opensunsama.com/docs/mcp/overview): Full catalog of all 51 MCP tools and OAuth 2.1 spec
+- [Claude setup](https://opensunsama.com/docs/mcp/claude): Add Open Sunsama to claude.ai, Claude Desktop, Claude mobile, and Claude Code
+- [ChatGPT setup](https://opensunsama.com/docs/mcp/chatgpt): Add Open Sunsama to ChatGPT in 5 steps
+- [Cursor setup](https://opensunsama.com/docs/mcp/cursor): One-click Cursor MCP install
+- [Local MCP server & API keys](https://opensunsama.com/docs/mcp/local-server): `npx -y @open-sunsama/mcp` stdio setup and API key headers
+- [REST API authentication](https://opensunsama.com/docs/api/authentication): JWT tokens, scoped API keys, and rate limits
+- [Tasks API](https://opensunsama.com/docs/api/tasks): 8 REST endpoints for tasks and rollover
+- [Time Blocks API](https://opensunsama.com/docs/api/time-blocks): 5 REST endpoints for calendar time blocks
+- [Docker self-hosting](https://opensunsama.com/docs/self-hosting/docker): 1-command Docker Compose deployment (PostgreSQL, Redis, API + MCP, web)
 
-- [Sunsama alternative](https://opensunsama.com/alternative/sunsama): How Open Sunsama compares with Sunsama
-- [Motion alternative](https://opensunsama.com/alternative/motion): How Open Sunsama compares with Motion
-- [Reclaim alternative](https://opensunsama.com/alternative/reclaim): How Open Sunsama compares with Reclaim
-- [Akiflow alternative](https://opensunsama.com/alternative/akiflow): How Open Sunsama compares with Akiflow
-- [Todoist alternative](https://opensunsama.com/alternative/todoist): How Open Sunsama compares with Todoist
+## Alternatives & Comparisons
 
-## Guides
+- [Open Sunsama vs Sunsama](https://opensunsama.com/alternative/sunsama): Side-by-side comparison with Sunsama
+- [Open Sunsama vs Motion](https://opensunsama.com/alternative/motion): Manual + AI-agent planning vs Motion auto-scheduling
+- [Open Sunsama vs Reclaim.ai](https://opensunsama.com/alternative/reclaim): Open-source calendar time blocking vs Reclaim.ai
+- [Open Sunsama vs Akiflow](https://opensunsama.com/alternative/akiflow): Keyboard-first daily planning and MCP vs Akiflow
+- [Open Sunsama vs Todoist](https://opensunsama.com/alternative/todoist): Daily time blocking and calendar sync vs Todoist
 
-- [The complete guide to time blocking](https://opensunsama.com/blog/complete-guide-time-blocking): The method, templates and apps
-- [What is time blocking?](https://opensunsama.com/blog/what-is-time-blocking): A definition, its history and why it works
-- [How to plan your day](https://opensunsama.com/blog/how-to-plan-your-day): Ten steps for a planned workday
-- [The complete guide to daily planning](https://opensunsama.com/blog/complete-daily-planning-guide): Methods, habits and tools
-- [Switching from Sunsama to Open Sunsama](https://opensunsama.com/blog/replace-sunsama-open-sunsama): A step-by-step migration
-- [Sunsama alternatives compared](https://opensunsama.com/blog/best-free-sunsama-alternatives): Daily planners side by side
-- [Motion vs Sunsama](https://opensunsama.com/blog/motion-vs-sunsama): Two AI planners compared
-- [Open-source productivity apps](https://opensunsama.com/blog/best-open-source-productivity-apps): Self-hostable tools for tasks, notes and time
-- [All blog posts](https://opensunsama.com/blog): Every guide and comparison
+## Use Cases
+
+- [For developers](https://opensunsama.com/for/developers): Keyboard shortcuts, REST API, 51 MCP tools for Claude Code & Cursor, Docker self-hosting
+- [For ADHD](https://opensunsama.com/for/adhd): Calm daily limits, visual time estimates, one-task focus timer, automatic rollover
+- [For remote workers](https://opensunsama.com/for/remote-workers): Tasks and meetings in one view across time zones
+
+## Top Guides
+
+- [Best task managers with MCP](https://opensunsama.com/blog/best-task-managers-with-mcp): Official MCP servers compared (Open Sunsama, Todoist, Sunsama, TickTick, Akiflow, Notion)
+- [Plan your day with Claude](https://opensunsama.com/blog/plan-your-day-with-claude): 2-minute MCP setup and 9 daily planning prompts
+- [Plan your day with ChatGPT](https://opensunsama.com/blog/plan-your-day-with-chatgpt): Connect tasks and time blocks to ChatGPT over MCP
+- [Best open-source calendar apps](https://opensunsama.com/blog/best-open-source-calendar-apps): Open-source calendar servers, clients, and daily planners compared
+- [Best open-source planner apps](https://opensunsama.com/blog/best-open-source-planner-apps): Open Sunsama, Super Productivity, dayGLANCE, Leantime, Vikunja compared
+- [Best open-source kanban boards](https://opensunsama.com/blog/best-open-source-kanban-boards): Self-hosted kanban tools compared
+- [Best Sunsama alternatives](https://opensunsama.com/blog/best-sunsama-alternatives): Daily planners side by side
+- [Self-hosted productivity apps](https://opensunsama.com/blog/self-hosted-productivity-apps): Complete Docker self-hosted stack guide
+- [All blog posts](https://opensunsama.com/blog): Full archive of 135+ guides and comparisons

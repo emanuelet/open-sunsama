@@ -62,7 +62,7 @@ export const day: DayEntry[] = [
 
 export default defineMarketingPage({
   path: "/for/remote-workers",
-  updated: "2026-09-24",
+  updated: "2026-12-13",
   seo: {
     title: "Daily Planner for Remote Workers: Log Off on Time",
     description:
@@ -76,7 +76,7 @@ export default defineMarketingPage({
     title: "The daily planner for remote workers who log off on time",
     accent: "who log off on time",
     answer:
-      "Open Sunsama is a daily planner for remote workers. Your tasks and your meetings sit in one view, you block time for real work between calls, and at the end of the day the rest rolls to tomorrow.",
+      "Open Sunsama is a daily planner for remote workers that puts tasks and 2-way synced Google, Outlook, and iCloud meetings in 1 view. Block focused hours between calls, and let unfinished tasks roll to tomorrow when you log off.",
     media: {
       clip: "time-block",
       alt: "A task dragged onto the day calendar next to meetings in Open Sunsama, then resized",
@@ -291,7 +291,9 @@ export default defineMarketingPage({
           feature: "How your day gets planned",
           cells: [
             { text: "You drag tasks, or your agent does" },
-            { text: "You drag tasks, in a guided ritual" },
+            {
+              text: "You drag tasks, or Autoplan drafts the day for you to review (beta)",
+            },
             { text: "AI schedules tasks for you" },
             { text: "AI schedules by priority" },
           ],
@@ -339,7 +341,10 @@ export default defineMarketingPage({
         {
           feature: "Phone",
           cells: [
-            { mark: "partial", text: "Mobile web app" },
+            {
+              mark: "partial",
+              text: "Early Android APK and iOS TestFlight; mobile web app",
+            },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "no", text: "Web app only" },
@@ -353,7 +358,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions about planning remote work in Open Sunsama",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best daily planner for remote workers?",
@@ -396,7 +401,7 @@ export default defineMarketingPage({
       {
         question: "Does Open Sunsama have a phone app?",
         answer:
-          "It works in your phone's browser as a mobile web app and syncs in real time. There is no native phone app yet. Desktop apps are ready for Mac, Windows and Linux.",
+          "It works in your phone's browser as a mobile web app and syncs in real time. The phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet. Desktop apps are ready for Mac, Windows and Linux.",
         link: { label: "Get the desktop app", href: "/download" },
       },
       {
@@ -405,7 +410,7 @@ export default defineMarketingPage({
           "The code is public on GitHub. It uses a non-commercial license: you can read it, run it and self-host it for personal use. Companies need a commercial license.",
         link: {
           label: "See the code",
-          href: "https://github.com/ShadowWalker2014/open-sunsama",
+          href: "https://github.com/kaijiabo/open-sunsama",
         },
       },
     ],

@@ -127,8 +127,9 @@ export function NotificationSettings() {
     setPushLoading(true);
     try {
       if (!currentEnabled) {
-        const permission = await requestNotificationPermission();
-        if (permission === "granted") {
+        const nextPermission = await requestNotificationPermission();
+        setPermission(nextPermission);
+        if (nextPermission === "granted") {
           await updatePreferences.mutateAsync({
             pushNotificationsEnabled: true,
           });
@@ -140,12 +141,13 @@ export function NotificationSettings() {
               ? "You will now receive native desktop notifications."
               : "You will now receive browser notifications.",
           });
-        } else if (permission === "denied") {
+        } else if (nextPermission === "denied") {
           toast({
             variant: "destructive",
             title: "Permission denied",
-            description:
-              "Please enable notifications in your browser settings.",
+            description: desktop
+              ? "Please enable notifications in your system settings."
+              : "Please enable notifications in your browser settings.",
           });
         }
       } else {

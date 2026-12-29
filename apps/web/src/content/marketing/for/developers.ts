@@ -70,7 +70,7 @@ export const snippets: CodeSnippet[] = [
     label: "Docker",
     file: "Terminal",
     code: [
-      "git clone https://github.com/ShadowWalker2014/open-sunsama.git",
+      "git clone https://github.com/kaijiabo/open-sunsama.git",
       "cd open-sunsama",
       "docker compose up -d --build",
       "",
@@ -146,7 +146,7 @@ export const day: DayEntry[] = [
 
 export default defineMarketingPage({
   path: "/for/developers",
-  updated: "2026-09-24",
+  updated: "2026-12-13",
   seo: {
     title: "Task Manager for Developers: API, MCP, Keyboard",
     description:
@@ -160,7 +160,7 @@ export default defineMarketingPage({
     title: "A task manager for developers, with an API and MCP",
     accent: "with an API and MCP",
     answer:
-      "Open Sunsama is an open-source task manager and daily planner for developers. Drive it from the keyboard, script it with the REST API, and let Claude Code or Cursor plan with you over MCP.",
+      "Open Sunsama is an open-source task manager and daily planner for developers: Cmd+K and single-key shortcuts, a REST API with scoped keys, 51 MCP tools over OAuth 2.1 for Claude Code and Cursor, and 1-command Docker self-hosting.",
     media: {
       clip: "command-palette",
       alt: "Pressing Cmd+K in Open Sunsama to search tasks and jump to a day",
@@ -197,7 +197,7 @@ export default defineMarketingPage({
       points: [
         "Cmd+K finds any task or day. Single keys add, defer and complete.",
         "A REST API with API keys scoped to what each script needs.",
-        "A hosted MCP server with 24 tools for Claude Code, Cursor and ChatGPT.",
+        "A hosted MCP server with 51 tools for Claude Code, Cursor and ChatGPT.",
         "Self-host with one docker compose command.",
         "Desktop apps for Mac, Windows and Linux.",
       ],
@@ -232,7 +232,7 @@ export default defineMarketingPage({
             "Tasks, subtasks and time blocks live in one place. Your agent needs one connector, not a task app plus a calendar app.",
           ],
           bullets: [
-            "24 tools, each marked read-only or destructive",
+            "51 tools, each marked read-only or destructive",
             "Meetings are read-only: your agent can't move them",
             "Estimates and actual minutes are in the data",
           ],
@@ -241,7 +241,7 @@ export default defineMarketingPage({
             alt: "Claude plans an afternoon in Open Sunsama over MCP while tasks and time blocks appear live",
             caption: "Claude plans the afternoon over MCP. Blocks appear live.",
           },
-          link: { label: "See all 24 MCP tools", href: "/docs/mcp/overview" },
+          link: { label: "See all 51 MCP tools", href: "/docs/mcp/overview" },
         },
         {
           title: "Deep work gets a real slot on the calendar",
@@ -285,7 +285,7 @@ export default defineMarketingPage({
           icon: "github",
           title: "Code you can read",
           body: "A TypeScript monorepo on GitHub: Hono API, React web app, Tauri desktop. Point your agent at it and add what you need.",
-          href: "https://github.com/ShadowWalker2014/open-sunsama",
+          href: "https://github.com/kaijiabo/open-sunsama",
         },
         {
           icon: "server",
@@ -376,7 +376,10 @@ export default defineMarketingPage({
         {
           feature: "Phone",
           cells: [
-            { mark: "partial", text: "Mobile web app" },
+            {
+              mark: "partial",
+              text: "Early Android APK and iOS TestFlight; mobile web app",
+            },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
@@ -390,7 +393,7 @@ export default defineMarketingPage({
       kind: "stats",
       id: "numbers",
       items: [
-        { value: "24", label: "MCP tools" },
+        { value: "47", label: "MCP tools" },
         { value: "3", label: "Desktop apps" },
         { value: "1", label: "URL for any agent" },
         { live: "github-stars", label: "GitHub stars" },
@@ -400,7 +403,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions developers ask about Open Sunsama",
-    lead: "Something missing? Read the [docs](/docs) or open an issue on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or open an issue on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best task manager for developers?",
@@ -426,7 +429,7 @@ export default defineMarketingPage({
       {
         question: "Is there an MCP task manager that also does time blocking?",
         answer:
-          "Yes. Open Sunsama's MCP server has 24 tools for tasks, subtasks, time blocks and your synced meetings. Your agent can see the whole day and block time around your meetings.",
+          "Yes. Open Sunsama's MCP server has 51 tools for tasks, projects, subtasks, time blocks, Ideas boards and your synced meetings. Your agent can see the whole day and block time around your meetings.",
         link: {
           label: "Task managers with MCP",
           href: "/blog/best-task-managers-with-mcp",
@@ -444,7 +447,7 @@ export default defineMarketingPage({
           "The code is public on GitHub. It uses a non-commercial license: you can read it, run it and self-host it for personal use. Companies need a commercial license.",
         link: {
           label: "See the code",
-          href: "https://github.com/ShadowWalker2014/open-sunsama",
+          href: "https://github.com/kaijiabo/open-sunsama",
         },
       },
       {
@@ -531,7 +534,7 @@ export default defineMarketingPage({
     featureList: [
       "Command palette (Cmd+K) and single-key shortcuts",
       "Public REST API with scoped API keys",
-      "Hosted MCP server with 24 tools and OAuth sign-in",
+      "Hosted MCP server with 51 tools and OAuth sign-in",
       "Self-hosting with Docker Compose",
       "Drag-and-drop time blocking next to Google, Outlook and iCloud events",
       "Focus mode with planned vs actual time",

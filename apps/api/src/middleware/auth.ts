@@ -225,6 +225,7 @@ const OAUTH_ROUTE_SCOPES: Array<{
 }> = [
   { path: /^\/tasks(\/|$)/, read: "tasks:read", write: "tasks:write" },
   { path: /^\/goals(\/|$)/, read: "tasks:read", write: "tasks:write" },
+  { path: /^\/projects(\/|$)/, read: "tasks:read", write: "tasks:write" },
   {
     path: /^\/time-blocks(\/|$)/,
     read: "time-blocks:read",
@@ -234,9 +235,11 @@ const OAUTH_ROUTE_SCOPES: Array<{
   { path: /^\/auth\/me$/, read: "user:read", write: "user:write" },
   // Synced calendar events are read-only over MCP: no write scope exists.
   { path: /^\/calendar-events\/?$/, read: "calendar:read", write: null },
+  // Timer history, read by get_schedule_for_day.
+  { path: /^\/work-sessions\/?$/, read: "tasks:read", write: null },
 ];
 
-function assertOAuthRouteAllowed(
+export function assertOAuthRouteAllowed(
   method: string,
   path: string,
   scopes: string[]

@@ -54,6 +54,14 @@ export type {
   TaskWithMeta,
 } from "./task.js";
 
+// Project types
+export type {
+  Project,
+  CreateProjectInput,
+  UpdateProjectInput,
+} from "./project.js";
+export { PROJECT_COLORS } from "./project.js";
+
 // Task Series (Recurring Tasks) types
 export type {
   TaskSeries,
@@ -88,6 +96,7 @@ export type {
   TimeBlockSummary,
   TimeBlockConflict,
   TimeBlockValidation,
+  WorkSession,
 } from "./time-block.js";
 
 // API key types

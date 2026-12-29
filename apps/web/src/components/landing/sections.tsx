@@ -19,7 +19,7 @@ import {
 } from "@/components/marketing/benefit-grid";
 import { CountUp, Reveal } from "./motion";
 
-const GITHUB_URL = "https://github.com/ShadowWalker2014/open-sunsama";
+const GITHUB_URL = "https://github.com/kaijiabo/open-sunsama";
 
 // Header and footer live in components/marketing so every public page shares them.
 export { SiteHeader } from "@/components/marketing/site-header";
@@ -66,7 +66,7 @@ const FEATURES: BenefitItem[] = [
   {
     icon: Smartphone,
     title: "On your phone",
-    body: "Open it in your phone's browser. Changes sync across all your devices in real time.",
+    body: "Open it in your phone's browser, or try the early Android APK or iOS TestFlight build. Changes sync across all your devices in real time.",
     color: "#6366F1",
   },
 ];
@@ -124,7 +124,7 @@ const SNIPPETS = [
     id: "self-host",
     label: "Self-host",
     lines: [
-      "$ git clone github.com/ShadowWalker2014/open-sunsama",
+      "$ git clone github.com/kaijiabo/open-sunsama",
       "$ docker compose up -d --build",
       "✓ Web app on :3000, API and MCP connector on :3001",
     ],
@@ -132,7 +132,7 @@ const SNIPPETS = [
 ];
 
 const STATS = [
-  { value: "24", label: "MCP tools" },
+  { value: "47", label: "MCP tools" },
   { value: "1", label: "URL for any agent" },
   { value: "3", label: "Desktop apps" },
   { value: "REST", label: "Public API" },

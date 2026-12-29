@@ -98,7 +98,7 @@ export const shortcutText = (keys: string[]) => keys.join(" + ");
 
 export default defineMarketingPage({
   path: "/features/command-palette",
-  updated: "2026-09-24",
+  updated: "2026-12-14",
   seo: {
     title: "Keyboard-First Task Manager With a Command Palette",
     description:
@@ -115,7 +115,7 @@ export default defineMarketingPage({
     title: "The keyboard-first task manager",
     accent: "keyboard-first",
     answer:
-      "Open Sunsama is a keyboard-first task manager. Press Cmd+K to find any task, idea or meeting, then plan the day with single keys: C to complete, D for tomorrow, F to focus.",
+      "Open Sunsama is a keyboard-first task manager with Cmd+K search, 4 priority shortcuts (1–4), and 51 MCP tools. Press C to complete, D for tomorrow, and F to start focus mode without touching the mouse.",
     media: {
       clip: "command-palette",
       alt: "The Open Sunsama command palette opening with Cmd+K, searching tasks and jumping to one",
@@ -228,7 +228,7 @@ export default defineMarketingPage({
       heading: "Or skip the keys and ask any AI agent",
       lead: "Connect Claude, ChatGPT, Cursor or any MCP client with one URL. Your agent can do what the palette does, in plain words.",
       body: [
-        "Open Sunsama has a hosted MCP server with 24 tools. Your agent can add, find, move and complete tasks, and block time on your calendar.",
+        "Open Sunsama has a hosted MCP server with 51 tools. Your agent can add, find, move and complete tasks, and block time on your calendar.",
         "Developers can stay in their editor. Ask Claude Code or Cursor to add a task without leaving the terminal.",
       ],
       prompts: [
@@ -249,7 +249,7 @@ export default defineMarketingPage({
       links: [
         { label: "Claude Code setup", href: "/docs/mcp/claude" },
         { label: "Cursor setup", href: "/docs/mcp/cursor" },
-        { label: "All 24 tools", href: "/features/ai-integration" },
+        { label: "All 51 tools", href: "/features/ai-integration" },
       ],
     },
     {
@@ -299,7 +299,7 @@ export default defineMarketingPage({
         {
           feature: "Phone",
           cells: [
-            { mark: "partial", text: "Mobile web app" },
+            { mark: "partial", text: "Early Android APK and iOS TestFlight; mobile web app" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
@@ -334,7 +334,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions about the command palette and shortcuts",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best keyboard-first task manager?",

@@ -1,14 +1,15 @@
 export const frontmatter = {
   title: "Authentication",
   description:
-    "Learn how to authenticate with the Open Sunsama API using JWT tokens or API keys.",
+    "Authenticate with the Open Sunsama REST API using 2 methods (JWT tokens or scoped API keys) at up to 1,000 requests per minute.",
   order: 1,
   section: "api",
+  updated: "2026-12-13",
 };
 
-The Open Sunsama API supports two authentication methods: **JWT tokens** for user sessions and **API keys** for programmatic access.
+The Open Sunsama REST API supports 2 authentication methods—**JWT tokens** for user sessions and scoped **API keys** (`X-API-Key: os_live_...`) for programmatic access—with rate limits of 1,000 requests/minute per user and 100 requests/second per key.
 
-## Authentication Methods
+## How do I authenticate with the Open Sunsama API?
 
 ### JWT Tokens
 

@@ -1,23 +1,24 @@
 export const frontmatter = {
   title: "Docker Deployment",
   description:
-    "Self-host Open Sunsama with Docker Compose: one command builds the API and web app, starts PostgreSQL and creates the database tables.",
+    "Self-host Open Sunsama with Docker Compose: 1 command starts 4 containers (PostgreSQL 16, Redis, Hono REST API + 51-tool MCP server, and web app).",
   order: 1,
   section: "self-hosting",
+  updated: "2026-12-13",
 };
 
-One command builds Open Sunsama from source, starts PostgreSQL, and creates the database tables. You get the web app, the REST API, and the MCP connector for AI agents, all on your own machine or server.
+1 Docker Compose command (`docker compose up -d --build`) builds Open Sunsama from source and starts 4 containers: PostgreSQL 16, Redis, the Hono REST API + 51-tool MCP server on port 3001, and the web app on port 3000. You get a self-hosted daily planner with a kanban board of days, calendar time blocking, and AI agent access on any machine with 2 GB of RAM or more.
 
-## Prerequisites
+## What do you need before self-hosting?
 
 - Docker 20.10+ with Docker Compose 2.24+ (check with `docker compose version`)
 - 2 GB of RAM or more (building the web app needs it)
 - For a server: a domain name and a reverse proxy for HTTPS
 
-## Quick Start
+## How do I self-host Open Sunsama with Docker?
 
 ```bash
-git clone https://github.com/ShadowWalker2014/open-sunsama.git
+git clone https://github.com/kaijiabo/open-sunsama.git
 cd open-sunsama
 docker compose up -d --build
 ```
@@ -31,9 +32,9 @@ This starts four containers:
 - **redis:** Redis, which relays live updates between the API and open browser tabs. Also bound to localhost.
 - **web:** the web app on port 3000.
 
-`docker compose up -d postgres` starts only PostgreSQL, on `localhost:5431`. That is the setup for [running from source](https://github.com/ShadowWalker2014/open-sunsama#-get-started).
+`docker compose up -d postgres` starts only PostgreSQL, on `localhost:5431`. That is the setup for [running from source](https://github.com/kaijiabo/open-sunsama#-get-started).
 
-## Run on a Server
+## How do I run Open Sunsama on a server with HTTPS?
 
 ### 1. Set your public URLs
 
@@ -116,6 +117,7 @@ Docker Compose reads `.env` from the repository root. After you change it, run `
 | `POSTGRES_PASSWORD`       | `opensunsama`           | Database password, read when the volume is first created                                                                       |
 | `JWT_SECRET`              | generated               | Signs login tokens. Set your own with `openssl rand -base64 32`                                                                |
 | `CALENDAR_ENCRYPTION_KEY` | generated               | Encrypts stored calendar credentials. Set your own with `openssl rand -hex 32`                                                 |
+| `DISABLE_SIGNUP`          | `false`                 | Refuses new accounts when `true`. Create your own account first                                                                |
 | `ROLLOVER_ENABLED`        | `true`                  | Moves unfinished tasks to the next day at midnight                                                                             |
 
 If you set `JWT_SECRET` or `CALENDAR_ENCRYPTION_KEY` yourself, the generated values are ignored. Changing `JWT_SECRET` signs everyone out. Changing `CALENDAR_ENCRYPTION_KEY` means reconnecting calendars.

@@ -40,7 +40,7 @@ const verdict: AlternativeExtras["verdict"] = {
 const giveUps: AlternativeExtras["giveUps"] = [
   {
     title: "Apps on every device",
-    body: "Todoist has apps for iOS, Android, Apple Watch and Wear OS. Open Sunsama runs in your phone's browser as a mobile web app, and has desktop apps for Mac, Windows and Linux.",
+    body: "Todoist has apps for iOS, Android, Apple Watch and Wear OS. Open Sunsama's phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet. It also runs in your phone's browser, and has desktop apps for Mac, Windows and Linux.",
   },
   {
     title: "Natural-language quick add",
@@ -65,7 +65,7 @@ export const extras: AlternativeExtras = { verdict, giveUps };
 
 export default defineMarketingPage({
   path: "/alternative/todoist",
-  updated: "2026-09-24",
+  updated: "2026-12-14",
   seo: {
     title: "Todoist Alternative: Open Source, With Time Blocking",
     description:
@@ -79,7 +79,7 @@ export default defineMarketingPage({
     title: "The open-source Todoist alternative",
     accent: "Todoist alternative",
     answer:
-      "Open Sunsama is an open-source Todoist alternative that plans when, not just what. Drag tasks onto your calendar next to your meetings, and let any AI agent help. The code is public, so you can self-host it.",
+      "Open Sunsama is an open-source Todoist alternative with 51 MCP tools, 2-way sync across 3 calendars (Google, Outlook and iCloud), and a board of days for time blocking. Drag tasks onto your calendar next to your meetings, or self-host with 1 Docker Compose command.",
     media: {
       clip: "time-block",
       alt: "A task dragged from the list onto Open Sunsama's day calendar, then resized to fit",
@@ -323,7 +323,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions before you switch from Todoist",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best open-source Todoist alternative?",
@@ -365,7 +365,7 @@ export default defineMarketingPage({
       {
         question: "Does Open Sunsama have a phone app?",
         answer:
-          "It runs in your phone's browser as a mobile web app and syncs in real time. There is no native app for iOS or Android yet.",
+          "The phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet. It also runs in your phone's browser as a mobile web app and syncs in real time.",
         link: { label: "Get the desktop app", href: "/download" },
       },
       LICENSE_FAQ,

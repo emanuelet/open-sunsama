@@ -42,4 +42,20 @@ describe("desktop reminders", () => {
       getDesktopReminderKey(rescheduled)
     );
   });
+
+  it("skips blocks whose linked task is already completed or has an invalid start time", () => {
+    const now = new Date("2026-10-02T09:00:00.000Z");
+    const completed = {
+      ...block("done", "2026-10-02T09:15:00.000Z"),
+      taskCompletedAt: new Date("2026-10-02T08:30:00.000Z"),
+    };
+    const invalid = {
+      id: "invalid",
+      startTime: new Date("not-a-date"),
+    } as TimeBlock;
+
+    expect(
+      getDueDesktopReminders([completed, invalid], now, 15, new Set())
+    ).toEqual([]);
+  });
 });

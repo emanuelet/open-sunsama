@@ -2,7 +2,7 @@ export const frontmatter = {
   title: "7 Best Reclaim.ai Alternatives in 2026: Auto or Manual Planning",
   description: "The best Reclaim.ai alternatives in 2026: Open Sunsama, FlowSavvy, Motion, Morgen, SkedPal, Sunsama and Google Calendar. Plus what happened to Clockwise.",
   date: "2026-09-24",
-  updated: "2026-09-24",
+  updated: "2026-12-20",
   author: "Open Sunsama Team",
   tags: ["reclaim", "alternatives", "comparison", "ai-scheduling", "time-blocking"],
   readingTime: 9,
@@ -11,7 +11,7 @@ export const frontmatter = {
     { question: "What is the best Reclaim.ai alternative in 2026?", answer: "Open Sunsama is the best overall pick. It is an open-source daily planner with time blocking that any AI agent can run. FlowSavvy is the closest auto-scheduler for one person, and Motion does more for you, including projects." },
     { question: "Did Dropbox buy Reclaim.ai?", answer: "Yes. Dropbox announced it bought Reclaim in August 2024. Reclaim still runs as its own app with a free plan, and Reclaim 2.0 is in private beta." },
     { question: "Is Clockwise still available?", answer: "No. Clockwise shut down on March 27, 2026, after its team joined Salesforce. It pointed its users to Reclaim." },
-    { question: "Is there a Reclaim alternative with a mobile app?", answer: "Yes. FlowSavvy, Motion, Morgen and Sunsama all have iOS and Android apps. Open Sunsama and Reclaim run as web apps in your phone's browser." },
+    { question: "Is there a Reclaim alternative with a mobile app?", answer: "Yes. FlowSavvy, Motion, Morgen and Sunsama all have iOS and Android apps. Reclaim runs as a web app in your phone's browser. Open Sunsama's phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet." },
     { question: "Is there a free Reclaim alternative?", answer: "FlowSavvy has a free plan that auto-schedules up to two weeks ahead. For simple needs, Google Calendar has focus time and a booking page built in." },
     { question: "Does Reclaim work with Claude or ChatGPT?", answer: "Yes. Reclaim has an official MCP server and a ChatGPT app. Changes made through AI wait in a preview until you approve them." },
     { question: "Which Reclaim alternative works with any AI agent?", answer: "Open Sunsama runs a hosted MCP server for Claude, ChatGPT, Cursor and any MCP client, plus a public REST API. Its code is public, so you can also self-host it for personal use." },
@@ -24,7 +24,7 @@ We build Open Sunsama, so we put it first — here is why, and where others fit 
 
 Pick **FlowSavvy** if you want the same auto-scheduling with full phone apps. Pick **Motion** if you want even more done for you, including projects.
 
-Pick **Morgen** for AI that suggests a plan and waits for your OK. **Sunsama** guides a calm manual plan.
+Pick **Morgen** for AI that suggests a plan and waits for your OK. **Sunsama** guides a calm plan, and its beta Autoplan agent can draft it for you to review.
 
 Clockwise, the other big name, shut down on March 27, 2026. Every Reclaim alternative below is still live and was checked in September 2026.
 
@@ -35,7 +35,7 @@ Clockwise, the other big name, shut down on March 27, 2026. Every Reclaim altern
 - **More automation than Reclaim:** Motion. It plans tasks and projects for you.
 - **AI that asks first:** Morgen. Its AI Planner never moves a task without your OK.
 - **Deepest rules:** SkedPal. Powerful, but hard to learn.
-- **Calm manual planning:** Sunsama.
+- **Calm guided planning:** Sunsama.
 - **If you only used Reclaim for focus time or booking links:** Google Calendar may be enough.
 - **Clockwise is gone.** It closed on March 27, 2026, after its team joined Salesforce.
 
@@ -65,12 +65,12 @@ Prices are for one person, checked on each vendor's site in September 2026.
 
 | App | Best for | Places tasks on its own? | Phone apps | Calendars | AI and agents | Price |
 |---|---|---|---|---|---|---|
-| **Open Sunsama** | Best overall: open source, any AI agent | No, you or your agent | Mobile web | Google, Outlook, iCloud | Hosted MCP, REST API | Self-host for personal use; hosted app at opensunsama.com |
+| **Open Sunsama** | Open-source daily planner with any AI agent | No, you or your agent | Early Android APK and iOS TestFlight | Google, Outlook, iCloud | Hosted MCP (51 tools, Glama A), REST API | Self-host for personal use; hosted app at opensunsama.com |
 | **FlowSavvy** | Auto-scheduling for one person | Yes, or on a button | iOS, Android | Google, Outlook, iCloud | API and MCP on Pro | Free plan; Pro $14/mo, or $10/mo yearly |
 | **Motion** | Tasks and projects done for you | Yes | iOS, Android | Google, Outlook, iCloud | Built-in AI, REST API | Pro AI $19/seat/mo, Business AI $29; no free plan |
 | **Morgen** | AI that asks first | No, you approve | iOS, Android | Google, Outlook, iCloud, Fastmail | AI Planner | $30/mo, or $15/mo yearly; 14-day trial |
 | **SkedPal** | Deep scheduling rules | When you click "Update" | Companion apps | Google, Office 365, iCloud | None found | Core $9.95/mo, Pro $14.95/mo, billed yearly |
-| **Sunsama** | Calm manual planning | No | iOS, Android | Google, Outlook, iCloud | Sunny assistant, official MCP | $22/mo, or $17/mo yearly; 14-day trial |
+| **Sunsama** | Calm guided planning; Autoplan drafts the day (beta) | No | iOS, Android | Google, Outlook, iCloud | Sunny assistant, Autoplan (beta), official MCP | $22/mo, or $17/mo yearly; 14-day trial |
 | **Google Calendar** | Focus time and booking pages | No | iOS, Android | Google | Official Calendar MCP (developer preview) | Included with Google accounts; focus time needs a Workspace plan |
 | *Reclaim (for reference)* | *Teams on Google or Outlook* | *Yes, by priority* | *Web app only* | *Google, Outlook* | *AI chat, official MCP* | *Free plan; Starter $12/seat/mo, or $10 yearly* |
 
@@ -111,7 +111,7 @@ Then you give each task a slot. Drag it onto the calendar and pull the edge to s
 
 It never moves your blocks on its own. When you want help, you ask your own AI agent.
 
-Open Sunsama runs a hosted MCP server that works in Claude, ChatGPT, Cursor and any MCP client. Say "block two hours for the report tomorrow morning", and the block lands in a free slot between your meetings.
+Open Sunsama runs a hosted MCP server (`https://api.opensunsama.com/mcp`, OAuth 2.1, Glama A-rated) with 51 tools that works in Claude, ChatGPT, Cursor and any MCP client. Say "block two hours for the report tomorrow morning", and the block lands in a free slot between your meetings. It also includes projects, Trello-style Ideas boards, and one-click task creation from calendar events.
 
 <Clip id="ai-plan" caption="An AI agent plans the afternoon over MCP. Tasks and time blocks appear live." />
 
@@ -119,7 +119,7 @@ Reclaim also has an MCP server now. The difference is ownership. Open Sunsama's 
 
 **What works**
 
-- A [hosted MCP server](/docs/mcp/overview) with 24 tools, plus a public [REST API](/docs/api/authentication) with API keys.
+- A [hosted MCP server](/docs/mcp/overview) with 47 tools, plus a public [REST API](/docs/api/authentication) with API keys.
 - Public code on GitHub that you can read, change and [self-host with Docker](/docs/self-hosting/docker).
 - Native apps for iOS and Android, and [desktop apps for Mac, Windows and Linux](/download).
 - Focus mode with a timer that tracks planned vs actual time.
@@ -225,21 +225,21 @@ SkedPal uses "time maps", named windows like "weekday mornings" with rules attac
 
 **Pick it if** you want an auto-scheduler you can tune until it thinks like you.
 
-## 6. Sunsama guides a calm manual plan
+## 6. Sunsama guides a calm plan you sign off on
 
 **Verdict:** the best Reclaim alternative if you want to choose your day, not have it chosen.
 
 **Best for:** people who want a realistic day and a clear end to work.
 
-Sunsama does not auto-schedule. Each morning it walks you through what fits today.
+Sunsama plans when you start it, not all day. Each morning it walks you through what fits today. Its beta [Autoplan](https://help.sunsama.com/docs/usage-guides/daily-planning/) agent, on by default in new workspaces, can draft the day for you to review, but it does not re-plan when meetings move.
 
-You drag tasks onto your calendar yourself, and it warns you when you plan too much. At night, a shutdown ritual helps you stop on time.
+You can also drag tasks onto your calendar yourself, and it warns you when you plan too much. At night, a shutdown ritual helps you stop on time.
 
 **What works**
 
 - A daily planning ritual and a workload total that stops overplanning.
 - Two-way sync with about 20 task tools, plus Google, Outlook and iCloud calendars.
-- An AI assistant called Sunny and an [official MCP server](https://help.sunsama.com/docs/mcp-model-context-protocol) for Claude and ChatGPT.
+- Autoplan (beta), which drafts your day, an AI assistant called Sunny and an [official MCP server](https://help.sunsama.com/docs/mcp-model-context-protocol) for Claude and ChatGPT.
 
 **Where it falls short**
 

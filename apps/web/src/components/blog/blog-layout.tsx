@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useLayoutEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Copy, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader, SkipLink } from "@/components/marketing/site-header";
@@ -24,8 +24,134 @@ interface BlogLayoutProps {
   relatedPosts?: BlogPost[];
 }
 
+const MCP_URL = "https://api.opensunsama.com/mcp";
+
+function isAiPost(post: BlogPost): boolean {
+  const haystack = `${post.slug} ${post.tags.join(" ")}`.toLowerCase();
+  return /\b(mcp|claude|chatgpt|ai|api)\b/.test(haystack);
+}
+
+function trackGoal(name: string, props: Record<string, string>) {
+  try {
+    (window as unknown as { datafast?: (e: string, p?: Record<string, string>) => void }).datafast?.(
+      name,
+      props
+    );
+  } catch {
+    // Ignore analytics errors
+  }
+}
+
+/** Compact inline conversion bar shown above the article on mobile and desktop. */
+function InlineConvertStrip({ post }: { post: BlogPost }) {
+  const [copied, setCopied] = useState(false);
+  const aiFocused = isAiPost(post);
+
+  const copyMcp = () => {
+    navigator.clipboard?.writeText(MCP_URL).catch(() => {});
+    setCopied(true);
+    trackGoal("mcp_url_copy", { source: "blog_top_strip", slug: post.slug });
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-border/70 bg-card/80 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+      <div className="flex min-w-0 items-start gap-3">
+        <img
+          src="/open-sunsama-logo.png"
+          alt=""
+          width={32}
+          height={32}
+          className="mt-0.5 h-8 w-8 shrink-0 rounded-lg object-cover"
+        />
+        <div className="min-w-0">
+          <p className="text-[13.5px] font-semibold tracking-tight text-foreground">
+            {aiFocused
+              ? "Connect Open Sunsama to Claude, ChatGPT, or Cursor"
+              : "Plan your day in Open Sunsama"}
+          </p>
+          <p className="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+            {aiFocused
+              ? "51 OAuth 2.1 MCP tools for tasks, projects, time blocks, and synced meetings."
+              : "Open-source daily planner: kanban board, 2-way calendar sync, focus timer, and 51 MCP tools."}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {aiFocused ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-lg px-3 text-[12px]"
+            onClick={copyMcp}
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                Copied MCP URL
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                Copy MCP URL
+              </>
+            )}
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-lg px-3 text-[12px]"
+            asChild
+          >
+            <Link
+              to="/docs/$"
+              params={{ _splat: "self-hosting/docker" }}
+              onClick={() =>
+                trackGoal("blog_cta_click", {
+                  placement: "top_strip_docker",
+                  slug: post.slug,
+                })
+              }
+            >
+              <Terminal className="h-3.5 w-3.5" />
+              Self-host
+            </Link>
+          </Button>
+        )}
+        <Button size="sm" className="h-8 rounded-lg px-3.5 text-[12px]" asChild>
+          <Link
+            to="/register"
+            onClick={() =>
+              trackGoal("blog_cta_click", {
+                placement: "top_strip",
+                slug: post.slug,
+              })
+            }
+          >
+            Get started
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** Compact sign-up card under the table of contents. */
-function TryCard() {
+function TryCard({ post }: { post: BlogPost }) {
+  const [copied, setCopied] = useState(false);
+  const aiFocused = isAiPost(post);
+
+  const copyMcp = () => {
+    navigator.clipboard?.writeText(MCP_URL).catch(() => {});
+    setCopied(true);
+    trackGoal("mcp_url_copy", { source: "blog_sidebar", slug: post.slug });
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card p-5 shadow-[0_16px_40px_-24px_hsl(var(--shadow-color)/0.35)] dark:border-white/8">
       <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.22),transparent)] blur-xl" />
@@ -37,21 +163,50 @@ function TryCard() {
         className="relative h-8 w-8 rounded-lg object-cover"
       />
       <p className="relative mt-3 text-[14px] font-semibold tracking-tight">
-        Plan your day in Open Sunsama
+        {aiFocused ? "51 MCP tools for your day" : "Plan your day in Open Sunsama"}
       </p>
       <p className="relative mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-        Time blocking, focus mode, and any AI agent. Open source.
+        {aiFocused
+          ? "Hosted OAuth 2.1 MCP server for Claude, ChatGPT, and Cursor. Open source and self-hostable."
+          : "Kanban board, 2-way calendar sync, focus mode, and 51 MCP tools. Open source."}
       </p>
-      <Button
-        size="sm"
-        className="relative mt-4 h-8 w-full rounded-lg text-[12.5px]"
-        asChild
-      >
-        <Link to="/register">
-          Get started
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </Button>
+      <div className="relative mt-4 flex flex-col gap-2">
+        <Button size="sm" className="h-8 w-full rounded-lg text-[12.5px]" asChild>
+          <Link
+            to="/register"
+            onClick={() =>
+              trackGoal("blog_cta_click", {
+                placement: "sidebar",
+                slug: post.slug,
+              })
+            }
+          >
+            Get started
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Button>
+        {aiFocused && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 w-full rounded-lg text-[12px]"
+            onClick={copyMcp}
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                Copied MCP URL
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                Copy MCP URL
+              </>
+            )}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
@@ -116,13 +271,16 @@ export function BlogLayout({
                   { label: "Blog", href: "/blog" },
                   { label: post.title },
                 ]}
+                currentPath={canonicalUrl}
               />
 
               <div className="mt-6">
                 <BlogArticleMeta post={post} canonicalUrl={canonicalUrl} />
               </div>
 
-              <div className="blog-prose mt-12 md:mt-14">
+              <InlineConvertStrip post={post} />
+
+              <div className="blog-prose mt-10 md:mt-12">
                 {children}
                 <BlogFaqs faqs={post.faqs} />
               </div>
@@ -149,7 +307,7 @@ export function BlogLayout({
                   />
                 )}
                 <div className="shrink-0">
-                  <TryCard />
+                  <TryCard post={post} />
                 </div>
               </div>
             </aside>

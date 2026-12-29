@@ -46,7 +46,7 @@ const giveUps: AlternativeExtras["giveUps"] = [
   },
   {
     title: "Native phone apps",
-    body: "Motion has apps for iOS and Android. Open Sunsama runs in your phone's browser as a mobile web app, and has desktop apps for Mac, Windows and Linux.",
+    body: "Motion has apps for iOS and Android. Open Sunsama's phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet. It also runs in your phone's browser, and has desktop apps for Mac, Windows and Linux.",
   },
   {
     title: "Built-in task integrations",
@@ -63,7 +63,7 @@ export const extras: AlternativeExtras = { verdict, giveUps };
 
 export default defineMarketingPage({
   path: "/alternative/motion",
-  updated: "2026-09-24",
+  updated: "2026-12-14",
   seo: {
     title: "Motion Alternative: Open Source, With AI You Control",
     description:
@@ -77,7 +77,7 @@ export default defineMarketingPage({
     title: "The open-source Motion alternative",
     accent: "Motion alternative",
     answer:
-      "Open Sunsama is an open-source Motion alternative with AI you can see. You plan the day, or ask Claude, ChatGPT or any agent to plan it. Nothing moves unless you ask.",
+      "Open Sunsama is an open-source Motion alternative with 51 MCP tools for Claude, ChatGPT or Cursor and 2-way sync across 3 calendars (Google, Outlook and iCloud). You or your agent place every block, nothing moves unless you ask, and it runs on web plus 3 desktop platforms (Mac, Windows, Linux).",
     media: {
       clip: "time-block",
       alt: "A task dragged onto Open Sunsama's day calendar next to meetings, then resized to fit",
@@ -174,7 +174,7 @@ export default defineMarketingPage({
       lead: "Paste one URL into Claude, ChatGPT, Cursor or any MCP client, then sign in. Ask it to plan, and it creates tasks and time blocks around your meetings.",
       body: [
         'That is the middle path many Motion users ask for. The AI does the planning, and nothing moves until you ask. Set rules in plain words, like "no deep work after 4pm".',
-        "Motion has a public REST API, but we found only community-built MCP servers for it. Open Sunsama runs a hosted MCP server with 24 tools. Your agent can read your calendar events but can't change them.",
+        "Motion has a public REST API, but we found only community-built MCP servers for it. Open Sunsama runs a hosted MCP server with 51 tools. Your agent can read your calendar events but can't change them.",
       ],
       prompts: [
         "Plan my afternoon around my meetings. No deep work after 4pm.",
@@ -295,7 +295,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions before you switch from Motion",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best Motion alternative?",

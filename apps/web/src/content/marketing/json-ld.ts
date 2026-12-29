@@ -11,6 +11,7 @@ import {
   faqPageJsonLd,
   softwareApplicationJsonLd,
   videoObjectJsonLd,
+  webPageJsonLd,
 } from "../../lib/structured-data";
 import { plainText, type MarketingPageContent } from "./types";
 
@@ -18,6 +19,7 @@ export const JSON_LD_IDS = {
   breadcrumbs: "breadcrumb-schema",
   faq: "faq-schema",
   software: "software-schema",
+  webpage: "webpage-schema",
 } as const;
 
 export function faqJsonLd(page: MarketingPageContent) {
@@ -51,6 +53,12 @@ export function marketingJsonLd(
   page: MarketingPageContent
 ): Record<string, object> {
   const blocks: Record<string, object> = {
+    [JSON_LD_IDS.webpage]: webPageJsonLd({
+      title: page.seo.title,
+      description: plainText(page.seo.description),
+      path: page.path,
+      dateModified: page.updated,
+    }),
     [JSON_LD_IDS.breadcrumbs]: breadcrumbListJsonLd(
       page.breadcrumbs,
       page.path

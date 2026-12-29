@@ -8,7 +8,7 @@ import { defineMarketingPage } from "../types";
 
 export default defineMarketingPage({
   path: "/features/time-blocking",
-  updated: "2026-09-24",
+  updated: "2026-12-14",
   seo: {
     title: "Time Blocking App That Fits Your Real Calendar",
     description:
@@ -25,7 +25,7 @@ export default defineMarketingPage({
     title: "The time blocking app for your real calendar",
     accent: "for your real calendar",
     answer:
-      "Open Sunsama is an open-source time blocking app. Drag a task onto your calendar, right next to your meetings, or let any AI agent plan the day for you.",
+      "Open Sunsama is an open-source time blocking app with 2-way sync across 3 calendars (Google, Outlook, and iCloud) and 51 MCP tools. Drag a task onto your calendar next to your meetings, or let Claude or ChatGPT plan the day.",
     media: {
       clip: "time-block",
       alt: "A task dragged from the list onto the day calendar in Open Sunsama, then resized to fit",
@@ -147,7 +147,7 @@ export default defineMarketingPage({
         {
           title: "Take today's plan with you",
           body: [
-            "On your phone, open Open Sunsama in the browser. It works as a mobile web app and syncs in real time.",
+            "On your phone, open Open Sunsama in the browser, or try the early Android APK or iOS TestFlight build. It syncs in real time.",
             "At your desk, use the web app or the [desktop app](/download) for Mac, Windows and Linux.",
           ],
           media: {
@@ -165,7 +165,7 @@ export default defineMarketingPage({
       heading: "Claude, ChatGPT or any AI agent can time-block your day",
       lead: "Paste one URL into your AI app and sign in. Your agent sees your meetings and tasks together, then creates time blocks around them.",
       body: [
-        "Open Sunsama has a hosted MCP server with 24 tools. Your agent can read your calendar events, but it can't change them. It only adds and moves your tasks and time blocks.",
+        "Open Sunsama has a hosted MCP server with 51 tools. Your agent can read your calendar events, but it can't change them. It only adds and moves your tasks and time blocks.",
         "You stay in charge. Every block the agent makes shows up live on your calendar, and you can drag it anywhere.",
       ],
       prompts: [
@@ -255,7 +255,10 @@ export default defineMarketingPage({
           feature: "Auto-scheduling",
           cells: [
             { mark: "no", text: "Ask your agent" },
-            { mark: "partial", text: "Optional, per task" },
+            {
+              mark: "partial",
+              text: "Per task; Autoplan drafts the day (beta)",
+            },
             { mark: "yes", text: "Full" },
             { mark: "partial", text: "Schedule Optimizer" },
           ],
@@ -295,7 +298,10 @@ export default defineMarketingPage({
         {
           feature: "Phone",
           cells: [
-            { mark: "partial", text: "Mobile web app" },
+            {
+              mark: "partial",
+              text: "Early Android APK and iOS TestFlight; mobile web app",
+            },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
@@ -309,7 +315,7 @@ export default defineMarketingPage({
       kind: "stats",
       id: "numbers",
       items: [
-        { value: "24", label: "MCP tools" },
+        { value: "47", label: "MCP tools" },
         { value: "3", label: "Desktop apps" },
         { value: "1", label: "URL for any agent" },
         { live: "github-stars", label: "GitHub stars" },
@@ -340,7 +346,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions about time blocking in Open Sunsama",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best time blocking app?",
@@ -383,7 +389,7 @@ export default defineMarketingPage({
       {
         question: "Can I time block on my phone?",
         answer:
-          "Yes, in your phone's browser. Open Sunsama works as a mobile web app and syncs in real time. There is no native phone app yet; desktop apps are ready for Mac, Windows and Linux.",
+          "Yes, in your phone's browser. Open Sunsama works as a mobile web app and syncs in real time. The phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet; desktop apps are ready for Mac, Windows and Linux.",
         link: { label: "Get the desktop app", href: "/download" },
       },
       {
@@ -392,7 +398,7 @@ export default defineMarketingPage({
           "The code is public on GitHub. It uses a non-commercial license: you can read it, run it and self-host it for personal use. Companies need a commercial license.",
         link: {
           label: "See the code",
-          href: "https://github.com/ShadowWalker2014/open-sunsama",
+          href: "https://github.com/kaijiabo/open-sunsama",
         },
       },
     ],

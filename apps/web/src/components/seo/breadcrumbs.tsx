@@ -10,16 +10,23 @@ interface BreadcrumbItem {
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
+  currentPath?: string;
 }
 
 /** Visible trail plus BreadcrumbList JSON-LD (marketing pages use components/marketing/breadcrumbs.tsx). */
-export function Breadcrumbs({ items }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, currentPath }: BreadcrumbsProps) {
+  const resolvedPath =
+    currentPath ??
+    (typeof window !== "undefined" ? window.location.pathname : undefined);
   return (
     <nav
       aria-label="Breadcrumb"
       className="text-[11px] text-muted-foreground mb-4"
     >
-      <JsonLd id="breadcrumb-schema" data={breadcrumbListJsonLd(items)} />
+      <JsonLd
+        id="breadcrumb-schema"
+        data={breadcrumbListJsonLd(items, resolvedPath)}
+      />
       <ol className="flex items-center gap-1.5 flex-wrap">
         <li>
           <Link

@@ -1,5 +1,7 @@
 # Open Sunsama MCP Server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/opensunsama-com-docs-mcp-overview-3b8a64a7/badge.svg)](https://www.tensorblock.co/mcp/servers/opensunsama-com-docs-mcp-overview-3b8a64a7)
+
 An MCP (Model Context Protocol) server that enables AI agents like Claude, ChatGPT, Cursor, and other AI assistants to manage your tasks, time blocks, calendar, and Ideas through the Open Sunsama API.
 
 > **Most people don't need this package.** Open Sunsama hosts the same server at
@@ -50,7 +52,7 @@ No installation required. Use `npx` to run it directly:
 
 ```bash
 # Clone the repository (the mcp package is a workspace of the monorepo)
-git clone https://github.com/ShadowWalker2014/open-sunsama.git
+git clone https://github.com/kaijiabo/open-sunsama.git
 cd open-sunsama
 bun install
 
@@ -217,6 +219,17 @@ If you prefer Bun over Node.js:
 | `delete_task`     | Permanently delete a task                                         |
 | `schedule_task`   | Move a task to a specific date or backlog                         |
 | `reorder_tasks`   | Reorder tasks within a date                                       |
+
+### Projects
+
+| Tool | Description |
+|------|-------------|
+| `list_projects` | List projects with their open and backlog task counts |
+| `create_project` | Create a project (name, color) |
+| `update_project` | Rename, recolor, archive or restore a project |
+| `delete_project` | Delete a project; its tasks are kept without a project |
+
+`list_tasks`, `create_task` and `update_task` take a `projectId`. A project's backlog is `list_tasks` with its `projectId`, `backlog: true` and `completed: false`.
 
 ### Subtask Management
 
@@ -412,5 +425,5 @@ This MCP server is part of the Open Sunsama project and follows the same license
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/ShadowWalker2014/open-sunsama/issues)
-- **Documentation**: [Open Sunsama Docs](https://github.com/ShadowWalker2014/open-sunsama)
+- **Issues**: [GitHub Issues](https://github.com/kaijiabo/open-sunsama/issues)
+- **Documentation**: [Open Sunsama Docs](https://github.com/kaijiabo/open-sunsama)

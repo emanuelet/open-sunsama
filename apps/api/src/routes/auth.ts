@@ -8,6 +8,7 @@ import crypto from "crypto";
 import { getDb, eq, users } from "@open-sunsama/database";
 import {
   AuthenticationError,
+  AuthorizationError,
   ConflictError,
   ValidationError,
 } from "@open-sunsama/utils";
@@ -35,8 +36,29 @@ import { formatUser } from "../lib/auth-user.js";
 const authRouter = new Hono<{ Variables: AuthVariables }>();
 authRouter.route("/passkeys", passkeysRouter);
 
+export function preserveTimezoneManuallySet(
+  preferences: NonNullable<typeof users.$inferSelect.preferences>,
+  timezoneManuallySet: boolean
+) {
+  return {
+    ...preferences,
+    timezoneManuallySet: preferences.timezoneManuallySet ?? timezoneManuallySet,
+  };
+}
+
+/** Whether this server refuses new accounts (DISABLE_SIGNUP=true). */
+export function isSignupDisabled(): boolean {
+  const value = process.env.DISABLE_SIGNUP?.trim().toLowerCase();
+  return value === "true" || value === "1";
+}
+
 /** POST /auth/register - Create a new user account */
 authRouter.post("/register", zValidator("json", registerSchema), async (c) => {
+  // Checked before the email lookup, so a closed server never reveals which
+  // addresses have an account.
+  if (isSignupDisabled())
+    throw new AuthorizationError("Sign-up is disabled on this server");
+
   const { email, password, name } = c.req.valid("json");
   const db = getDb();
 
@@ -157,12 +179,15 @@ authRouter.patch(
     const updates = c.req.valid("json");
     const db = getDb();
 
-    // Get current user to check for avatar changes
+    // Get current user to retain the timezone selection marker across preference updates.
     let oldAvatarUrl: string | null = null;
     let timezoneManuallySet = false;
-    let setTimezoneManually = false;
     let currentPreferences: typeof users.$inferSelect.preferences = null;
-    if (updates.avatarUrl !== undefined || updates.timezone !== undefined) {
+    if (
+      updates.avatarUrl !== undefined ||
+      updates.timezone !== undefined ||
+      updates.preferences !== undefined
+    ) {
       const [currentUser] = await db
         .select({ avatarUrl: users.avatarUrl, preferences: users.preferences })
         .from(users)
@@ -189,19 +214,22 @@ authRouter.patch(
         // Automatic device detection must not replace an explicit profile choice.
       } else {
         updateData.timezone = updates.timezone;
-        const manuallySet = updates.timezoneManuallySet ?? true;
+        const manuallySet = updates.timezoneManuallySet ?? false;
         if (manuallySet) {
-          setTimezoneManually = true;
+          updateData.preferences = {
+            ...currentPreferences,
+            timezoneManuallySet: true,
+          };
           changedFields.push("timezoneManuallySet");
         }
         changedFields.push("timezone");
       }
     }
-    if (updates.preferences !== undefined || setTimezoneManually) {
-      updateData.preferences = {
-        ...(updates.preferences ?? currentPreferences),
-        ...(setTimezoneManually ? { timezoneManuallySet: true } : {}),
-      };
+    if (updates.preferences !== undefined) {
+      updateData.preferences = preserveTimezoneManuallySet(
+        updates.preferences,
+        updates.timezoneManuallySet === true || timezoneManuallySet
+      );
       changedFields.push("preferences");
     }
 
@@ -229,7 +257,7 @@ authRouter.patch(
         fields: changedFields,
         // Include preferences when they changed for realtime sync across devices
         preferences: changedFields.includes("preferences")
-          ? updates.preferences
+          ? updatedUser.preferences
           : undefined,
       });
     }

@@ -10,9 +10,15 @@ import {
   differenceInMinutes,
   addMinutes,
 } from "date-fns";
-import type { CalendarEvent, TimeBlock } from "@open-sunsama/types";
+import { Check } from "lucide-react";
+import type {
+  CalendarEvent,
+  TimeBlock,
+  WorkSession,
+} from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { declinedEventClass } from "@/lib/declined-event";
+import { eventSurface } from "@/lib/event-response";
 import { ScrollArea } from "@/components/ui";
 import {
   HOUR_HEIGHT,
@@ -23,11 +29,22 @@ import {
   snapToInterval,
 } from "@/hooks/useCalendarDnd";
 import { layoutOverlappingItems, type LayoutResult } from "./event-layout";
+import { isTimeBlockCompleted } from "./time-block";
+import {
+  WorkSessionBlock,
+  sessionsOnDay,
+  sessionLayoutItem,
+} from "./work-session-block";
 import { useDragToCreate } from "@/hooks/useDragToCreate";
 import type {
   EventDragMode,
   useMultiDayEventDrag,
 } from "./multi-day-event-drag";
+import {
+  formatHourLabel,
+  timePattern,
+  timePatternNoPeriod,
+} from "@/lib/time-format";
 
 /** Drag controller shared with the parent so tasks can be dragged in. */
 export type MultiDayDrag = ReturnType<typeof useMultiDayEventDrag>;
@@ -57,6 +74,8 @@ interface MultiDayViewProps {
   calendarEvents: CalendarEvent[];
   /** Time blocks across the range (may include blocks for any day) */
   timeBlocks: TimeBlock[];
+  /** Actual time worked across the range, shown next to the planned blocks */
+  workSessions?: WorkSession[];
   isLoading?: boolean;
   onExternalEventClick?: (event: CalendarEvent) => void;
   onBlockClick?: (block: TimeBlock) => void;
@@ -218,7 +237,7 @@ function MultiDayEvent({
     <div
       data-external-event
       className={cn(
-        "absolute z-5 my-0.5 rounded border-l-2 hover:brightness-90 hover:z-15 transition-all overflow-hidden px-1 py-0.5",
+        "absolute z-5 my-0.5 rounded border-l-2 hover:brightness-90 hover:z-15 transition-all overflow-hidden px-1 py-0.5 select-none",
         cursor,
         isDragging && "opacity-50",
         declinedEventClass(event)
@@ -228,7 +247,7 @@ function MultiDayEvent({
         height: `${Math.max(height - 2, 16)}px`,
         left: `${leftPct}%`,
         width: `${widthPct}%`,
-        backgroundColor: hexToRgba(color, 0.2),
+        ...eventSurface(event, color, hexToRgba(color, 0.2)),
         borderColor: color,
       }}
       onClick={(e) => {
@@ -252,7 +271,7 @@ function MultiDayEvent({
           onClick?.();
         }
       }}
-      aria-label={`${event.title} at ${format(startTime, "h:mm a")}`}
+      aria-label={`${event.title} at ${format(startTime, timePattern())}`}
     >
       {showResizeHandles && (
         <div
@@ -279,7 +298,7 @@ function MultiDayEvent({
       </p>
       {height >= 28 && (
         <p className="truncate text-[9px] text-muted-foreground/70">
-          {format(startTime, "h:mm a")}
+          {format(startTime, timePattern())}
         </p>
       )}
     </div>
@@ -329,12 +348,15 @@ function MultiDayBlock({
   const leftPct = (100 / layout.columnCount) * layout.lane;
   const continuesAcrossDay = startTime < dayStart || endTime > dayEnd;
   const showResizeHandles = !!onMouseDownResize && !continuesAcrossDay;
+  const isCompleted = isTimeBlockCompleted(block);
 
   return (
     <div
       data-time-block
+      data-completed={isCompleted ? "true" : undefined}
       className={cn(
-        "absolute z-10 my-0.5 rounded hover:brightness-90 hover:z-20 transition-all overflow-hidden px-1 py-0.5",
+        "absolute z-10 my-0.5 rounded hover:brightness-90 hover:z-20 transition-all overflow-hidden px-1 py-0.5 select-none",
+        isCompleted && !isDragging && "opacity-55 hover:opacity-75",
         isDragging
           ? "cursor-grabbing opacity-50"
           : onMouseDownDrag
@@ -361,7 +383,7 @@ function MultiDayBlock({
       }}
       role="button"
       tabIndex={0}
-      aria-label={`${block.title} at ${format(startTime, "h:mm a")}`}
+      aria-label={`${isCompleted ? "Completed: " : ""}${block.title} at ${format(startTime, timePattern())}`}
     >
       {showResizeHandles && (
         <div
@@ -383,12 +405,28 @@ function MultiDayBlock({
           className="absolute bottom-0 left-0 right-0 h-1 cursor-ns-resize hover:bg-white/20 rounded-b"
         />
       )}
-      <p className="truncate text-[10px] font-semibold leading-tight">
-        {block.title}
-      </p>
+      <div className="flex min-w-0 items-center gap-1">
+        {isCompleted && (
+          <span
+            aria-hidden="true"
+            className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white ring-1 ring-white/40"
+          >
+            <Check className="h-2 w-2" strokeWidth={3} />
+          </span>
+        )}
+        <p
+          className={cn(
+            "min-w-0 truncate text-[10px] font-semibold leading-tight",
+            isCompleted && "line-through"
+          )}
+        >
+          {block.title}
+        </p>
+      </div>
       {height >= 28 && (
         <p className="truncate text-[9px] text-white/80">
-          {format(startTime, "h:mm")}–{format(endTime, "h:mm a")}
+          {format(startTime, timePatternNoPeriod())}–
+          {format(endTime, timePattern())}
         </p>
       )}
     </div>
@@ -403,6 +441,7 @@ export function MultiDayView({
   days,
   calendarEvents,
   timeBlocks,
+  workSessions = [],
   isLoading = false,
   onExternalEventClick,
   onBlockClick,
@@ -475,10 +514,13 @@ export function MultiDayView({
             end: en > dayEnd ? dayEnd : en,
           };
         }),
+        ...sessionsOnDay(workSessions, day).map((session) =>
+          sessionLayoutItem(session, day)
+        ),
       ];
       return layoutOverlappingItems(items);
     });
-  }, [dayBuckets, days]);
+  }, [dayBuckets, days, workSessions]);
 
   // All-day banner: render multi-day spans as single horizontal bars
   // across the columns they cover, with lane stacking when bars overlap.
@@ -657,7 +699,11 @@ export function MultiDayView({
                       left: `calc(${leftPct}% + 2px)`,
                       width: `calc(${widthPct}% - 4px)`,
                       height: "20px",
-                      backgroundColor: hexToRgba(color, 0.18),
+                      ...eventSurface(
+                        span.event,
+                        color,
+                        hexToRgba(color, 0.18)
+                      ),
                       borderLeft: `3px solid ${hexToRgba(color, 0.7)}`,
                     }}
                     title={span.event.title}
@@ -699,9 +745,7 @@ export function MultiDayView({
                     top: `${(hour - TIMELINE_START_HOUR) * HOUR_HEIGHT}px`,
                   }}
                 >
-                  {hour === 0
-                    ? ""
-                    : format(new Date(2000, 0, 1, hour, 0), "h a")}
+                  {hour === 0 ? "" : formatHourLabel(hour, "spaced")}
                 </div>
               ))}
             </div>
@@ -793,6 +837,20 @@ export function MultiDayView({
                       <div className="h-0.5 flex-1 bg-red-500 shadow-xs" />
                     </div>
                   )}
+
+                  {/* Actual time worked, next to the planned blocks */}
+                  {sessionsOnDay(workSessions, day).map((session) => (
+                    <WorkSessionBlock
+                      key={session.id}
+                      session={session}
+                      displayDate={day}
+                      blocks={timeBlocks}
+                      layout={
+                        dayLayouts[i]?.get(`session:${session.id}`) ??
+                        DEFAULT_LAYOUT
+                      }
+                    />
+                  ))}
 
                   {/* Time blocks (above events) */}
                   {bucket.blocks.map((block) => {
@@ -909,8 +967,8 @@ export function MultiDayView({
                       }}
                     >
                       <span className="text-[10px] font-semibold text-primary">
-                        {format(createDrag.range.start, "h:mm")} –{" "}
-                        {format(createDrag.range.end, "h:mm a")}
+                        {format(createDrag.range.start, timePatternNoPeriod())}{" "}
+                        – {format(createDrag.range.end, timePattern())}
                       </span>
                     </div>
                   )}
@@ -946,8 +1004,8 @@ export function MultiDayView({
                           }}
                         >
                           <span className="text-[10px] font-semibold text-primary">
-                            {format(drag.dragState.previewStart, "h:mm a")} –{" "}
-                            {format(drag.dragState.previewEnd, "h:mm a")}
+                            {format(drag.dragState.previewStart, timePattern())}{" "}
+                            – {format(drag.dragState.previewEnd, timePattern())}
                           </span>
                         </div>
                       );

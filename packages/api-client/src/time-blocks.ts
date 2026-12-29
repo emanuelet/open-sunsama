@@ -30,6 +30,9 @@ function formatTimeForApi(time: Date | string): string {
  * Extract date in YYYY-MM-DD format from a Date or string
  */
 function formatDateForApi(time: Date | string): string {
+  if (typeof time === "string" && /^\d{4}-\d{2}-\d{2}$/.test(time)) {
+    return time;
+  }
   const date = time instanceof Date ? time : new Date(time);
   const year = date.getFullYear();
   const month = (date.getMonth() + 1).toString().padStart(2, "0");
@@ -61,16 +64,21 @@ interface RawTimeBlock {
  * Transform raw API response to TimeBlock with proper Date fields
  * Combines date + startTime/endTime into full ISO datetime strings
  */
-function transformTimeBlock(raw: RawTimeBlock): TimeBlock {
+export function transformTimeBlock(raw: RawTimeBlock): TimeBlock {
   // Combine date (YYYY-MM-DD) with time (HH:mm) to create full datetime
   // Use local time interpretation (not UTC)
   const startDateTime = `${raw.date}T${raw.startTime}:00`;
   const endDateTime = `${raw.date}T${raw.endTime}:00`;
+  const rawTaskCompletedAt =
+    raw.task && typeof raw.task === "object" && "completedAt" in raw.task
+      ? (raw.task as { completedAt?: string | Date | null }).completedAt
+      : undefined;
 
   return {
     id: raw.id,
     userId: raw.userId,
     taskId: raw.taskId,
+    taskCompletedAt: rawTaskCompletedAt ? new Date(rawTaskCompletedAt) : null,
     title: raw.title,
     startTime: new Date(startDateTime),
     endTime: new Date(endDateTime),
@@ -162,22 +170,23 @@ export interface TimeBlocksApi {
 /**
  * Convert TimeBlockFilterInput to query parameters
  */
-function filtersToSearchParams(
+export function filtersToSearchParams(
   filters?: TimeBlockFilterInput
 ): Record<string, string | number | boolean | undefined> {
   if (!filters) return {};
+  const from = filters.startTimeFrom
+    ? formatDateForApi(filters.startTimeFrom)
+    : undefined;
+  const to = filters.startTimeTo
+    ? formatDateForApi(filters.startTimeTo)
+    : undefined;
   return {
     date: filters.date,
-    startTimeFrom:
-      filters.startTimeFrom instanceof Date
-        ? filters.startTimeFrom.toISOString()
-        : filters.startTimeFrom,
-    startTimeTo:
-      filters.startTimeTo instanceof Date
-        ? filters.startTimeTo.toISOString()
-        : filters.startTimeTo,
+    from,
+    to,
     taskId: filters.taskId,
     unassignedOnly: filters.unassignedOnly,
+    ...(from || to ? { limit: 500 } : {}),
   };
 }
 

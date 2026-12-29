@@ -25,4 +25,5 @@ export const blogMdxComponents = {
   OssApp,
   OssTable,
   table: Table,
+  h1: () => null,
 };

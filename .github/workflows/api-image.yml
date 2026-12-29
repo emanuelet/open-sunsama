@@ -1,0 +1,92 @@
+name: API image
+
+# Builds the API's Docker image, checks that it starts and migrates an empty
+# database, and publishes it to GHCR for self-hosted deployments. Images are
+# tagged by commit, so a rollback is a tag change. Pull requests build and test
+# the image without publishing it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "packages/**"
+      - "mcp/**"
+      - "bun.lock"
+      - "package.json"
+      - "Dockerfile.api"
+      - ".github/workflows/api-image.yml"
+  pull_request:
+    paths:
+      - "Dockerfile.api"
+      - "apps/api/docker-start.sh"
+      - ".github/workflows/api-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: api-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: opensunsama
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/open-sunsama-api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: |
+          docker build -f Dockerfile.api \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE:sha-${GITHUB_SHA::12}" -t "$IMAGE:latest" .
+
+      - name: Start it against an empty database
+        run: |
+          docker run -d --name api --network host \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/opensunsama \
+            -e MIGRATE_ON_START=true -e DISABLE_SIGNUP=true \
+            -e API_URL=http://localhost:3001 -e WEB_APP_URL=http://localhost:3000 \
+            "$IMAGE:latest" sh docker-start.sh
+          for _ in $(seq 1 30); do
+            if curl -sf http://localhost:3001/health | grep '"pgBossRunning":true'; then
+              status=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3001/auth/register \
+                -H 'content-type: application/json' \
+                -d '{"email":"ci@example.com","password":"Str0ng-Passw0rd!","name":"CI"}')
+              [ "$status" = 403 ] && exit 0
+              echo "::error::Sign-up answered $status with DISABLE_SIGNUP=true, expected 403"
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "::error::The API did not become healthy"
+          docker logs api
+          exit 1
+
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:sha-${GITHUB_SHA::12}"
+          docker push "$IMAGE:latest"

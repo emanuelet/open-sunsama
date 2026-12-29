@@ -1,5 +1,5 @@
-# Build stage - API service
-FROM oven/bun:1.4.3 AS builder
+# Manifests shared by the two install stages below
+FROM oven/bun:1.4.3 AS manifests
 
 WORKDIR /app
 
@@ -17,9 +17,17 @@ COPY packages/utils/package.json ./packages/utils/
 COPY packages/api-client/package.json ./packages/api-client/
 COPY mcp/package.json ./mcp/
 
-# Install dependencies (allow lockfile updates for cross-platform compatibility).
-# Hoisted, because the production stage copies only the root node_modules: Bun's
-# default isolated linker leaves it without the API's runtime dependencies.
+# Runtime dependencies - only what the API needs in production, without the web,
+# desktop and build tooling. Hoisted, because the production stage copies only
+# the root node_modules: Bun's default isolated linker leaves it without the
+# API's runtime dependencies.
+FROM manifests AS runtime-deps
+RUN bun install --linker=hoisted --production --filter=@open-sunsama/api
+
+# Build stage - API service
+FROM manifests AS builder
+
+# Install dependencies (allow lockfile updates for cross-platform compatibility)
 RUN bun install --linker=hoisted
 
 # Copy source code for packages we need to build
@@ -42,10 +50,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy built bundle and dependencies
+# Copy built bundle and runtime dependencies
 COPY --from=builder /app/apps/api/dist ./dist
 COPY --from=builder /app/apps/api/package.json ./
-COPY --from=builder /app/node_modules ./node_modules
+COPY --from=runtime-deps /app/node_modules ./node_modules
 # SQL migrations, applied by `node dist/migrate.js` or on start with MIGRATE_ON_START=true
 COPY --from=builder /app/packages/database/drizzle ./drizzle
 # Start command for the self-hosted compose stack (generates missing secrets)

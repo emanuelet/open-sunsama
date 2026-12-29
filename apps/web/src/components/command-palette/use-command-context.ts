@@ -22,11 +22,13 @@ import type { CommandContext } from "./commands";
 
 interface UseCommandContextOptions {
   onAddTask: () => void;
+  onImportTask: () => void;
   closeSearch: () => void;
 }
 
 export function useCommandContext({
   onAddTask,
+  onImportTask,
   closeSearch,
 }: UseCommandContextOptions): CommandContext {
   const navigate = useNavigate();
@@ -52,6 +54,7 @@ export function useCommandContext({
       currentThemeMode: themeMode,
       openAddTask: onAddTask,
       openShortcuts: () => setShowShortcutsModal(true),
+      openImportTask: onImportTask,
       closeSearch,
 
       // Context awareness
@@ -96,6 +99,7 @@ export function useCommandContext({
       setThemeMode,
       themeMode,
       onAddTask,
+      onImportTask,
       setShowShortcutsModal,
       closeSearch,
       hoveredTask,

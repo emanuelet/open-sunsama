@@ -1,18 +1,19 @@
 export const frontmatter = {
   title: "Local Server & API Keys",
   description:
-    "Run the Open Sunsama MCP server locally with npx and an API key, or call the hosted server with an API key header. For VS Code, Windsurf, scripts, and self-hosting.",
+    "Run Open Sunsama's 51-tool MCP server locally with npx and an API key, or call the hosted endpoint with an API key header on Node.js 18+.",
   order: 6,
   section: "mcp",
+  updated: "2026-12-13",
 };
 
-The [connector URL](/docs/mcp/overview) with OAuth sign-in is the easiest way to connect. API keys are still fully supported. Use them when:
+Open Sunsama's 51 MCP tools support API keys with 9 granular scopes on Node.js 18+, in addition to the [OAuth 2.1 connector URL](/docs/mcp/overview). Use an API key when:
 
 - your MCP client can't do OAuth,
 - you're wiring up a script, CI job, or agent that runs without a browser, or
 - you're running a self-hosted instance.
 
-## Get an API key
+## How do I get an Open Sunsama API key?
 
 In Open Sunsama, open **Settings → MCP**, expand **Use an API key instead**, and click **Generate key**. The generated configs below are filled in with your key. You can also create keys with custom scopes under **Settings → API Keys**.
 

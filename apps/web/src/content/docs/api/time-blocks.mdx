@@ -1,14 +1,15 @@
 export const frontmatter = {
   title: "Time Blocks API",
   description:
-    "Complete reference for the Time Blocks API. Schedule focused work time and link blocks to tasks.",
+    "Complete reference for the 5 Open Sunsama Time Blocks API endpoints: schedule 24-hour HH:MM blocks, link tasks, and cascade-resize adjacent slots.",
   order: 3,
   section: "api",
+  updated: "2026-12-13",
 };
 
-Time blocks represent scheduled chunks of focused work time on your calendar. They can optionally be linked to tasks to track what you're working on during that time.
+The Time Blocks API exposes 5 REST endpoints under `/time-blocks` to schedule calendar blocks in 24-hour `HH:MM` format, link blocks to tasks, and cascade-resize adjacent blocks when durations change.
 
-## Time Block Object
+## What does a Time Block object contain?
 
 ```json
 {

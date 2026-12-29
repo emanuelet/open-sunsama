@@ -8,6 +8,42 @@ import { isoDuration, type VideoMedia } from "./blog-media";
 
 export const SITE_URL = "https://opensunsama.com";
 
+export interface DocsArticleInput {
+  title: string;
+  description: string;
+  slug: string;
+  section: string;
+  dateModified?: string;
+}
+
+export function docsArticleJsonLd(doc: DocsArticleInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: doc.title,
+    description: doc.description,
+    ...(doc.dateModified ? { dateModified: doc.dateModified } : {}),
+    author: { "@type": "Organization", name: "Open Sunsama", url: SITE_URL },
+    publisher: {
+      "@type": "Organization",
+      name: "Open Sunsama",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/open-sunsama-logo.png`,
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/docs/${doc.slug}`,
+    },
+    articleSection: doc.section,
+    inLanguage: "en",
+    isAccessibleForFree: true,
+    image: `${SITE_URL}/og-image.png`,
+  };
+}
+
 const absolute = (url: string) =>
   url.startsWith("http") ? url : `${SITE_URL}${url}`;
 
@@ -76,25 +112,33 @@ export interface BreadcrumbInput {
   href?: string;
 }
 
-/** Home, then each crumb. The last crumb (the current page) gets `currentPath` as its URL. */
+/** Home, then each linked crumb, ending with the current page (`currentPath`).
+ * Intermediate label-only crumbs (no `href`) are omitted from JSON-LD because
+ * Google's BreadcrumbList validator requires `item` on every non-final ListItem. */
 export function breadcrumbListJsonLd(
   items: BreadcrumbInput[],
   currentPath?: string
 ) {
-  const crumbs = [{ label: "Home", href: "/" }, ...items];
+  const crumbs: Array<{ label: string; href?: string }> = [
+    { label: "Home", href: "/" },
+  ];
+  items.forEach((item, index) => {
+    const isLast = index === items.length - 1;
+    if (isLast) {
+      crumbs.push({ label: item.label, href: item.href ?? currentPath });
+    } else if (item.href) {
+      crumbs.push(item);
+    }
+  });
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((item, index) => {
-      const href =
-        item.href ?? (index === crumbs.length - 1 ? currentPath : undefined);
-      return {
-        "@type": "ListItem",
-        position: index + 1,
-        name: item.label,
-        ...(href ? { item: absolute(href) } : {}),
-      };
-    }),
+    itemListElement: crumbs.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.label,
+      ...(item.href ? { item: absolute(item.href) } : {}),
+    })),
   };
 }
 
@@ -131,5 +175,24 @@ export function videoObjectJsonLd(video: VideoMedia) {
     uploadDate: video.uploadDate,
     duration: isoDuration(video.duration),
     contentUrl: absolute(video.mp4),
+  };
+}
+
+export interface WebPageInput {
+  title: string;
+  description: string;
+  path: string;
+  dateModified: string;
+}
+
+export function webPageJsonLd(page: WebPageInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: page.title,
+    description: page.description,
+    url: absolute(page.path),
+    dateModified: page.dateModified,
+    inLanguage: "en",
   };
 }

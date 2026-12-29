@@ -191,17 +191,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [updateUserMutation]
   );
 
-  const changeApiUrl = React.useCallback(async (value: string) => {
-    const next = normalizeApiUrl(value);
-    if (next === getApiUrl()) return;
-    // Stop observers before switching and discard the previous server's cache.
-    clearAuthToken();
-    setTokenState(null);
-    queryClient.clear();
-    timezoneSyncAttempted.current = false;
-    await setApiUrl(next);
-    setApiUrlState(next);
-  }, [queryClient]);
+  const changeApiUrl = React.useCallback(
+    async (value: string) => {
+      const next = normalizeApiUrl(value);
+      if (next === getApiUrl()) return;
+      // Stop observers before switching and discard the previous server's cache.
+      clearAuthToken();
+      setTokenState(null);
+      queryClient.clear();
+      timezoneSyncAttempted.current = false;
+      await setApiUrl(next);
+      setApiUrlState(next);
+    },
+    [queryClient]
+  );
 
   const isLoading = !initialized || (!!token && isUserLoading);
 
@@ -218,7 +221,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       apiUrl,
       changeApiUrl,
     }),
-    [user, token, isLoading, login, register, logout, updateUser, apiUrl, changeApiUrl]
+    [
+      user,
+      token,
+      isLoading,
+      login,
+      register,
+      logout,
+      updateUser,
+      apiUrl,
+      changeApiUrl,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -207,8 +207,8 @@ const HEADLINES = {
   "best-daily-planner-remote-workers": "Best Daily Planners [for Remote Work]",
   "best-daily-planner-solopreneurs": "Best Daily Planners [for Solopreneurs]",
   "best-focus-apps-deep-work": "Best Focus Apps for [Deep Work]",
-  "best-free-daily-planner-apps": "The Best [Daily Planner] Apps",
-  "best-free-sunsama-alternatives": "9 Best [Sunsama Alternatives]",
+  "best-daily-planner-apps": "The Best [Daily Planner] Apps",
+  "best-sunsama-alternatives": "9 Best [Sunsama Alternatives]",
   "best-habit-tracker-task-management": "Habit Trackers With [Task Management]",
   "best-open-source-focus-apps": "Best [Open Source] Focus Apps",
   "best-open-source-todo-list-apps": "11 Best Open Source [To-Do List Apps]",
@@ -276,6 +276,7 @@ const HEADLINES = {
   "productive-working-from-home": "Stay Productive [Working From Home]",
   "reclaim-ai-alternatives": "7 Best [Reclaim.ai Alternatives]",
   "reclaim-ai-vs-motion-vs-sunsama": "Reclaim vs Motion [vs Sunsama]",
+  "reclaim-ai-vs-sunsama": "Reclaim AI [vs Sunsama]",
   "replace-sunsama-open-sunsama": "Switch From Sunsama to [Open Sunsama]",
   "science-of-productivity": "The [Science] of Productivity",
   "second-brain-productivity": "Build a [Second Brain]",
@@ -286,8 +287,10 @@ const HEADLINES = {
   "single-tasking-guide": "The Case for [Single-Tasking]",
   "stop-procrastinating-time-blocking": "Stop Procrastinating With [Time Blocking]",
   "structured-vs-sunsama": "Structured [vs Sunsama]",
+  "sunsama-api": "Does Sunsama Have [an API?]",
   "sunsama-mcp": "Sunsama MCP for [Claude and ChatGPT]",
   "sunsama-review": "Sunsama Review: [Is It Worth It?]",
+  "super-productivity-vs-vikunja": "Super Productivity [vs Vikunja]",
   "superhuman-vs-sunsama": "Superhuman [vs Sunsama]",
   "task-batching-guide": "Task Batching, [Explained]",
   "things-3-vs-sunsama": "Things 3 [vs Sunsama]",
@@ -447,7 +450,7 @@ const TOPICS = [
   },
   { id: "claude", eyebrow: "AI + MCP", slug: /claude/, looks: [["consent", C.claude, "consentClaude"]] },
   { id: "chatgpt", eyebrow: "AI + MCP", slug: /chatgpt/, looks: [["consent", C.chatgpt, "consentChatgpt"]] },
-  { id: "mcp", eyebrow: "AI + MCP", slug: /mcp/, tags: /^mcp$/, looks: [["mcp", C.claude, C.anyMcp]] },
+  { id: "mcp", eyebrow: "AI + MCP", slug: /mcp|sunsama-api/, tags: /^mcp$/, looks: [["mcp", C.claude, C.anyMcp]] },
   {
     id: "ai",
     eyebrow: "AI planning",
@@ -564,7 +567,7 @@ const OVERRIDES = {
   "best-open-source-calendar-apps": ["week", C.calendars],
   "best-open-source-kanban-boards": ["boardDay", C.github],
   "best-calendar-apps-time-blocking": ["week", C.calendars],
-  "best-free-sunsama-alternatives": ["boardDay", C.anyAgent],
+  "best-sunsama-alternatives": ["boardDay", C.anyAgent],
   "best-time-management-apps-students": ["mobile", C.devices],
   "best-pomodoro-apps-task-management": ["focus", C.space],
   "best-productivity-apps-creatives": ["ideas", C.someday],
@@ -578,6 +581,8 @@ const OVERRIDES = {
   "what-is-prioritization": ["priorities", C.today, null, true],
   "sunsama-mcp": ["consent", C.claude, "consentClaude"],
   "best-task-managers-with-mcp": ["mcp", C.claude, C.anyMcp],
+  "sunsama-api": ["mcp", C.github, C.anyMcp, true],
+  "super-productivity-vs-vikunja": ["openSource", C.github],
   "time-blocking-with-ai": ["dragBlock", C.claude],
   "plan-your-day-with-claude": ["consent", C.claude, "consentClaude", true],
   "plan-your-day-with-chatgpt": ["consent", C.chatgpt, "consentChatgpt"],
@@ -676,7 +681,7 @@ function chipHtml(chip, style) {
 }
 
 // A code snippet, rendered as text: the real commands from the README and docker-compose.yml.
-const TERMINAL = `<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>open-sunsama</span></div><pre><span class="p">$</span> git clone github.com/ShadowWalker2014/open-sunsama
+const TERMINAL = `<div class="term"><div class="term-bar"><i></i><i></i><i></i><span>open-sunsama</span></div><pre><span class="p">$</span> git clone github.com/kaijiabo/open-sunsama
 <span class="p">$</span> docker compose up -d --build
 <span class="ok">✔</span> Container open-sunsama-postgres-1  <span class="ok">Started</span>
 <span class="ok">✔</span> Container open-sunsama-api-1       <span class="ok">Started</span>

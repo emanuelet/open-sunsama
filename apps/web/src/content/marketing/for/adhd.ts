@@ -63,7 +63,7 @@ export const day: DayEntry[] = [
 
 export default defineMarketingPage({
   path: "/for/adhd",
-  updated: "2026-09-24",
+  updated: "2026-12-13",
   seo: {
     title: "ADHD Planner App for Time Blindness and Overwhelm",
     description:
@@ -77,7 +77,7 @@ export default defineMarketingPage({
     title: "An ADHD planner app that forgives a bad day",
     accent: "forgives a bad day",
     answer:
-      "Open Sunsama is an ADHD-friendly daily planner for a calm, realistic day. You pick a few tasks, see how long they take, and work on one at a time. Anything you don't finish rolls to tomorrow.",
+      "Open Sunsama is an ADHD-friendly daily planner for a calm, realistic day. Pick 3–5 tasks, see their total duration in minutes, and focus on 1 task at a time—unfinished work rolls automatically to tomorrow.",
     media: {
       clip: "plan-day",
       alt: "Tasks dragged from the backlog into Today on the Open Sunsama board, with time estimates",
@@ -300,7 +300,7 @@ export default defineMarketingPage({
           feature: "Who decides when tasks happen",
           cells: [
             { text: "You, or your agent when you ask" },
-            { text: "You, in a guided ritual" },
+            { text: "You, in a guided ritual, or an Autoplan draft you review (beta)" },
             { text: "The AI scheduler" },
             { text: "You, on a timeline" },
           ],
@@ -318,7 +318,7 @@ export default defineMarketingPage({
           feature: "AI help",
           cells: [
             { mark: "yes", text: "Any agent over MCP" },
-            { mark: "yes", text: "Sunny assistant, MCP" },
+            { mark: "yes", text: "Sunny, Autoplan (beta), MCP" },
             { mark: "yes", text: "AI scheduler and chat" },
             { mark: "yes", text: "AI task input" },
           ],
@@ -330,7 +330,7 @@ export default defineMarketingPage({
         {
           feature: "Phone",
           cells: [
-            { mark: "partial", text: "Mobile web app" },
+            { mark: "partial", text: "Early Android APK and iOS TestFlight; mobile web app" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
             { mark: "yes", text: "iOS and Android" },
@@ -344,7 +344,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions about planning with ADHD in Open Sunsama",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best planner app for ADHD?",
@@ -383,7 +383,7 @@ export default defineMarketingPage({
       {
         question: "Does Open Sunsama work on my phone?",
         answer:
-          "Yes, in your phone's browser. It works as a mobile web app and syncs with your computer in real time. There is no native phone app yet; desktop apps are ready for Mac, Windows and Linux.",
+          "Yes, in your phone's browser. It works as a mobile web app and syncs with your computer in real time. The phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet; desktop apps are ready for Mac, Windows and Linux.",
         link: { label: "Get the desktop app", href: "/download" },
       },
       {

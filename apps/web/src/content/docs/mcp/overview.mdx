@@ -1,14 +1,15 @@
 export const frontmatter = {
   title: "MCP Overview",
   description:
-    "Connect Claude, ChatGPT, Cursor, and other AI assistants to Open Sunsama with one URL. Sign in once with OAuth: no API keys, no config files.",
+    "Connect Claude, ChatGPT, Cursor, and other AI assistants to Open Sunsama with 1 OAuth 2.1 URL and 51 MCP tools for tasks, projects, time blocks, Ideas, and calendars.",
   order: 1,
   section: "mcp",
+  updated: "2026-12-13",
 };
 
-Open Sunsama runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. Add one URL to your AI assistant, sign in, and it can manage tasks, time blocks, and Ideas boards, and read meetings on your connected Google, Outlook, and iCloud calendars.
+Open Sunsama runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server with 51 tools behind 1 OAuth 2.1 URL (`https://api.opensunsama.com/mcp`). Add that URL to your AI assistant, sign in once, and it can manage tasks, projects, time blocks, and Ideas boards, and read meetings synced from 3 calendar providers (Google, Outlook, and iCloud).
 
-## Connect in one step
+## How do I connect Open Sunsama MCP in one step?
 
 Paste this connector URL into your AI assistant:
 
@@ -70,13 +71,13 @@ Technical details for client developers:
 
 ## Available tools
 
-The server provides 45 tools. Each is annotated as read-only or destructive, so your assistant can ask before it deletes anything.
+The server provides 51 tools: 9 for tasks, 4 for projects, 7 for time blocks, 1 for calendar events, 23 for Ideas, 5 for subtasks and 2 for your profile. Each is annotated as read-only or destructive, so your assistant can ask before it deletes anything.
 
 ### Tasks
 
 | Tool | Description |
 | --- | --- |
-| `list_tasks` | List tasks by date, date range, backlog, or completion |
+| `list_tasks` | List tasks by date, date range, backlog, completion, or project |
 | `get_task` | Get a task by ID |
 | `create_task` | Create a task (title, notes, date, priority, estimate) |
 | `update_task` | Update task details |
@@ -84,6 +85,15 @@ The server provides 45 tools. Each is annotated as read-only or destructive, so 
 | `delete_task` | Delete a task |
 | `schedule_task` | Move a task to a date or the backlog |
 | `reorder_tasks` | Change task order within a day |
+
+### Projects
+
+| Tool | Description |
+| --- | --- |
+| `list_projects` | List projects with their open and backlog task counts |
+| `create_project` | Create a project |
+| `update_project` | Rename, recolor, archive, or restore a project |
+| `delete_project` | Delete a project; its tasks are kept without a project |
 
 ### Time blocks
 
@@ -113,9 +123,10 @@ The Ideas section has boards, columns, cards, and card checklists. The assistant
 | --- | --- |
 | `list_idea_boards`, `create_idea_board`, `update_idea_board`, `delete_idea_board`, `reorder_idea_boards` | Manage boards and their display order |
 | `list_idea_columns`, `create_idea_column`, `update_idea_column`, `delete_idea_column`, `reorder_idea_columns` | Manage columns within a board |
-| `list_ideas`, `create_idea`, `update_idea`, `delete_idea`, `reorder_ideas` | Manage cards, completion, and movement between columns |
+| `list_ideas`, `get_idea`, `create_idea`, `update_idea`, `delete_idea`, `reorder_ideas` | Manage cards, completion, and movement between columns; `get_idea` reads one card with its checklist |
 | `promote_idea` | Create a planner task from an idea |
 | `list_idea_subtasks`, `create_idea_subtask`, `update_idea_subtask`, `delete_idea_subtask`, `reorder_idea_subtasks` | Manage a card's checklist |
+| `bulk_ideas` | Create, update, move, complete, or delete up to 50 boards, columns, cards, or checklist items in one call |
 
 ### Subtasks
 

@@ -1,4 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { ArrowRight, Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SEOHead, DocsSchema, Breadcrumbs } from "@/components/seo";
 import { DocsLayoutHeader } from "./docs-layout-header";
 import { DocsLayoutFooter } from "./docs-layout-footer";
@@ -23,15 +26,27 @@ interface DocsLayoutProps {
  */
 export function DocsLayout({ children, doc, sections }: DocsLayoutProps) {
   const [headings, setHeadings] = useState<TOCHeading[]>([]);
+  const [copiedMcp, setCopiedMcp] = useState(false);
   const canonicalUrl = `/docs/${doc.slug}`;
   const sectionMeta = SECTION_META[doc.section];
+
+  const handleCopyMcp = () => {
+    navigator.clipboard?.writeText("https://api.opensunsama.com/mcp").catch(() => {});
+    setCopiedMcp(true);
+    try {
+      (window as unknown as { datafast?: (e: string, p?: Record<string, string>) => void }).datafast?.(
+        "mcp_url_copy",
+        { source: "docs_header", slug: doc.slug }
+      );
+    } catch {
+      // Ignore analytics errors
+    }
+    window.setTimeout(() => setCopiedMcp(false), 2000);
+  };
 
   // Build breadcrumb items
   const breadcrumbItems = [
     { label: "Docs", href: "/docs" },
-    ...(sectionMeta
-      ? [{ label: sectionMeta.name, href: `/docs/${doc.section}` }]
-      : []),
     { label: doc.title },
   ];
 
@@ -60,6 +75,7 @@ export function DocsLayout({ children, doc, sections }: DocsLayoutProps) {
         description={doc.description}
         slug={doc.slug}
         section={sectionMeta?.name ?? doc.section}
+        dateModified={doc.updated}
       />
 
       {/* Subtle background */}
@@ -84,7 +100,7 @@ export function DocsLayout({ children, doc, sections }: DocsLayoutProps) {
           >
             <article className="max-w-3xl">
               {/* Breadcrumbs */}
-              <Breadcrumbs items={breadcrumbItems} />
+              <Breadcrumbs items={breadcrumbItems} currentPath={canonicalUrl} />
 
               {/* Page header */}
               <header className="mb-8">
@@ -92,6 +108,46 @@ export function DocsLayout({ children, doc, sections }: DocsLayoutProps) {
                   {doc.title}
                 </h1>
                 <p className="text-muted-foreground">{doc.description}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Button size="sm" className="h-8 rounded-lg px-3.5 text-[12px]" asChild>
+                    <Link
+                      to="/register"
+                      onClick={() => {
+                        try {
+                          (
+                            window as unknown as {
+                              datafast?: (e: string, p?: Record<string, string>) => void;
+                            }
+                          ).datafast?.("docs_cta_click", { slug: doc.slug });
+                        } catch {
+                          // Ignore analytics errors
+                        }
+                      }}
+                    >
+                      Try hosted Open Sunsama
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 rounded-lg px-3 text-[12px]"
+                    onClick={handleCopyMcp}
+                  >
+                    {copiedMcp ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        Copied MCP URL
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy MCP URL
+                      </>
+                    )}
+                  </Button>
+                </div>
               </header>
 
               {/* Content with optional TOC */}

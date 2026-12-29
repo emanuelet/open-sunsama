@@ -20,7 +20,7 @@ const BANNED: Array<[RegExp, string]> = [
   ],
   [
     /\b(app store|play store|ios app|android app)\b/i,
-    "claims a native phone app (there is none; phones use the mobile web app)",
+    "claims a store phone app (ours is an early Android APK and iOS TestFlight build, not in the app stores)",
   ],
   [
     /\b(we tested|in our testing|hands-on test)/i,

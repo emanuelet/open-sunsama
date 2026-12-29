@@ -55,8 +55,11 @@ export const userPreferencesSchema = z.object({
   weekStartsOn: z.union([z.literal(0), z.literal(1)]).optional(),
   calendarViewMode: z.enum(["day", "3-day", "week", "month"]).optional(),
   addTaskPosition: z.enum(["top", "bottom"]).optional(),
+  showProjectedTasks: z.boolean().optional(),
   showDeclinedEvents: z.boolean().optional(),
   timezoneManuallySet: z.boolean().optional(),
+  showActualTime: z.boolean().optional(),
+  workloadCounter: z.enum(["planned", "actual"]).optional(),
 });
 
 /**

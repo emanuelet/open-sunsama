@@ -15,7 +15,7 @@ import { defineMarketingPage } from "../types";
 
 export default defineMarketingPage({
   path: "/features/calendar-sync",
-  updated: "2026-09-24",
+  updated: "2026-12-14",
   seo: {
     title: "Google Calendar Task Planner With Outlook and iCloud",
     description:
@@ -32,7 +32,7 @@ export default defineMarketingPage({
     title: "The Google Calendar task planner, plus Outlook and iCloud",
     accent: "plus Outlook and iCloud",
     answer:
-      "Open Sunsama puts your Google Calendar, Outlook and iCloud meetings next to your tasks. Drag tasks into the gaps between meetings, and edit events without leaving your plan.",
+      "Open Sunsama syncs 2-way with 3 calendars—Google Calendar, Outlook, and iCloud—right next to your daily task board. Drag tasks into open slots between meetings, or let 51 MCP tools plan around them.",
     media: {
       clip: "time-block",
       alt: "A task dragged onto the Open Sunsama day calendar between synced meetings, then resized to fit",
@@ -178,7 +178,7 @@ export default defineMarketingPage({
       heading: "Your AI agent reads your meetings and plans around them",
       lead: "Connect Claude, ChatGPT, Cursor or any MCP client with one URL. One call returns your meetings and time blocks for a day.",
       body: [
-        "Open Sunsama's hosted MCP server has 24 tools. Two of them read your synced calendars, so your agent plans around real meetings without a second calendar connector.",
+        "Open Sunsama's hosted MCP server has 51 tools. Two of them read your synced calendars, so your agent plans around real meetings without a second calendar connector.",
         "Calendar access is read-only. Your agent can add and move time blocks, but it can't create, move or cancel a meeting.",
       ],
       prompts: [
@@ -284,7 +284,7 @@ export default defineMarketingPage({
 
   faqs: {
     heading: "Questions about calendar sync",
-    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues).",
+    lead: "Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues).",
     items: [
       {
         question: "What is the best Google Calendar task planner?",
@@ -324,7 +324,7 @@ export default defineMarketingPage({
       {
         question: "Can I see my calendar on my phone?",
         answer:
-          "Yes, in your phone's browser. Open Sunsama works as a mobile web app with a calendar view. There is no native phone app yet; desktop apps are ready for Mac, Windows and Linux.",
+          "Yes, in your phone's browser. Open Sunsama works as a mobile web app with a calendar view. The phone app is an early Android APK and an iOS TestFlight build, not in the app stores yet; desktop apps are ready for Mac, Windows and Linux.",
         link: { label: "Get the desktop app", href: "/download" },
       },
     ],

@@ -24,7 +24,12 @@ import type {
   CalendarEvent,
 } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
-import { useTasks, useTimeBlocksForDate } from "@/hooks";
+import {
+  useTasks,
+  useTimeBlocksForDate,
+  useMoveTimeBlock,
+  useCascadeResizeTimeBlock,
+} from "@/hooks";
 import {
   useCalendarEvents,
   useCalendars,
@@ -32,12 +37,17 @@ import {
   useUpdateCalendarEvent,
 } from "@/hooks/useCalendars";
 import { useMobileTouchDrag } from "./use-mobile-touch-drag";
+import { useMobileTouchCreate } from "./use-mobile-touch-create";
 import { isCalendarReadOnlyForUi } from "@/lib/calendar-providers";
+import { eventSurface } from "@/lib/event-response";
 import {
   HOUR_HEIGHT,
   TIMELINE_START_HOUR,
   TIMELINE_END_HOUR,
+  SNAP_INTERVAL,
   calculateYFromTime,
+  calculateTimeFromY,
+  snapToInterval,
 } from "@/hooks/useCalendarDnd";
 import {
   ScrollArea,
@@ -48,15 +58,31 @@ import {
 } from "@/components/ui";
 import { TimeBlock } from "@/components/calendar/time-block";
 import { ExternalEvent } from "@/components/calendar/external-event";
+import {
+  WorkSessionBlock,
+  sessionsOnDay,
+  sessionLayoutItem,
+} from "@/components/calendar/work-session-block";
+import { useWorkSessions } from "@/hooks/useWorkSessions";
 import { CalendarEventDetailSheet } from "@/components/calendar/calendar-event-detail-sheet";
+import {
+  AddTaskModal,
+  prefetchAddTaskModal,
+} from "@/components/kanban/add-task-modal.lazy";
+import {
+  calendarEventTaskSeed,
+  type CalendarEventTaskSeed,
+} from "@/lib/calendar-event-task";
 import {
   layoutOverlappingItems,
   type LayoutResult,
 } from "@/components/calendar/event-layout";
 import { MobileMultiDayView } from "./mobile-multi-day-view";
 import { UnscheduledTasksDrawer } from "./mobile-unscheduled-drawer";
+import { formatHourLabel, timePattern } from "@/lib/time-format";
 
 const DEFAULT_LAYOUT: LayoutResult = { lane: 0, columnCount: 1 };
+const BLOCK_DRAG_PREFIX = "block:";
 // Imported from the central source so adding a new provider is a
 // one-line change in one place.
 
@@ -95,12 +121,10 @@ function generateHours(): number[] {
  * MobileCalendarView — mobile day timeline with nav + external events.
  *
  * Brought up to feature parity with the board sidebar's calendar panel:
- * shows time blocks AND external Google/Outlook events on the same
- * timeline, with prev/next/today navigation, an "all-day" banner above
- * the timeline, and click-to-edit via the same detail sheet the
- * desktop uses (Radix Sheet renders fine on phones). Drag-to-
- * reschedule on touch is deferred — the long-press / scroll-conflict
- * handling is a separate problem from the desktop mouse-drag path.
+ * shows time blocks AND external calendar events on the same timeline,
+ * with prev/next/today navigation, an "all-day" banner above the timeline,
+ * click-to-edit via the detail sheet, and touch gestures (long-press drag,
+ * edge-handle resize, and empty-slot tap or long-press sweep to create).
  */
 export function MobileCalendarView({
   initialDate = new Date(),
@@ -189,6 +213,7 @@ export function MobileCalendarView({
 
   // External calendar events
   const { data: calendarEvents = [] } = useCalendarEvents(fromDate, toDate);
+  const { data: workSessions = [] } = useWorkSessions(fromDate, toDate);
 
   // Per-calendar editability + provider maps for the detail sheet
   // (read-only gate + recurring-event disclosure copy).
@@ -216,14 +241,24 @@ export function MobileCalendarView({
     return m;
   }, [calendarsList, accountProviderById]);
 
-  // Long-press-to-drag for external events. Same write-back path the
-  // desktop uses — useUpdateCalendarEvent handles optimistic update +
-  // rollback + cross-range invalidation.
+  // Long-press-to-drag and edge-handle resize for both time blocks and
+  // editable external calendar events on mobile.
   const updateCalendarEvent = useUpdateCalendarEvent();
+  const moveTimeBlock = useMoveTimeBlock();
+  const cascadeResizeTimeBlock = useCascadeResizeTimeBlock();
   const touchDrag = useMobileTouchDrag({
-    onCommit: (eventId, startTime, endTime) => {
+    onCommit: (id, startTime, endTime, mode) => {
+      if (id.startsWith(BLOCK_DRAG_PREFIX)) {
+        const blockId = id.slice(BLOCK_DRAG_PREFIX.length);
+        if (mode === "move") {
+          moveTimeBlock.mutate({ id: blockId, startTime, endTime });
+        } else {
+          cascadeResizeTimeBlock.mutate({ id: blockId, startTime, endTime });
+        }
+        return;
+      }
       updateCalendarEvent.mutate({
-        id: eventId,
+        id,
         rangeFrom: fromDate,
         rangeTo: toDate,
         patch: {
@@ -234,6 +269,34 @@ export function MobileCalendarView({
       });
     },
   });
+
+  // Long-press and drag on empty timeline space to create a block/event.
+  const touchCreate = useMobileTouchCreate(
+    onTimeSlotClick
+      ? (day, start, end) => onTimeSlotClick(day, start, end)
+      : undefined
+  );
+
+  const handleTimelineEmptyClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (
+      target.closest("[data-time-block]") ||
+      target.closest("[data-external-event]") ||
+      target.closest("[data-all-day-event]")
+    ) {
+      return;
+    }
+    if (!e.currentTarget.contains(target)) return;
+    if (touchDrag.isDragging || touchDrag.justEndedDrag || touchCreate.shouldIgnoreClick()) {
+      return;
+    }
+    if (!onTimeSlotClick) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clickedTime = calculateTimeFromY(e.clientY - rect.top, selectedDate);
+    const snappedStart = snapToInterval(clickedTime, SNAP_INTERVAL);
+    const snappedEnd = addMinutes(snappedStart, 60);
+    onTimeSlotClick(selectedDate, snappedStart, snappedEnd);
+  };
 
   // Bucket events into timed (drawn on timeline) and all-day (banner).
   const { timedEvents, allDayEvents } = React.useMemo(() => {
@@ -266,6 +329,11 @@ export function MobileCalendarView({
     );
   }, [timeBlocks, selectedDate]);
 
+  const daySessions = React.useMemo(
+    () => sessionsOnDay(workSessions, selectedDate),
+    [workSessions, selectedDate]
+  );
+
   // Side-by-side overlap layout shared with the desktop views.
   const itemLayouts = React.useMemo(() => {
     const items = [
@@ -287,9 +355,10 @@ export function MobileCalendarView({
           end: en > dayEnd ? dayEnd : en,
         };
       }),
+      ...daySessions.map((session) => sessionLayoutItem(session, selectedDate)),
     ];
     return layoutOverlappingItems(items);
-  }, [timedEvents, dayBlocks, dayStart, dayEnd]);
+  }, [timedEvents, dayBlocks, daySessions, selectedDate, dayStart, dayEnd]);
 
   // Filter tasks that don't have a time block on this day
   const unscheduledTasks = React.useMemo(() => {
@@ -340,6 +409,19 @@ export function MobileCalendarView({
       if (!next) {
         setTimeout(() => setSelectedExternalEvent(null), 200);
       }
+    },
+    []
+  );
+
+  const [taskFromEventOpen, setTaskFromEventOpen] = React.useState(false);
+  const [taskFromEventSeed, setTaskFromEventSeed] =
+    React.useState<CalendarEventTaskSeed | null>(null);
+
+  const handleCreateTaskFromEvent = React.useCallback(
+    (event: CalendarEvent) => {
+      setTaskFromEventSeed(calendarEventTaskSeed(event));
+      void prefetchAddTaskModal();
+      setTaskFromEventOpen(true);
     },
     []
   );
@@ -456,12 +538,13 @@ export function MobileCalendarView({
         </div>
       </header>
 
-      {/* 3-day / week: compact multi-column overview. Tapping a day header
-          drops back into this same view at 1 day, where the editing gestures
-          (drag to reschedule, tap an empty slot) live. */}
+      {/* 3-day / week: multi-column view supporting tap-to-inspect,
+          long-press cross-day drag, and empty-slot create. Tapping a day
+          header opens that day full-width. */}
       {dayCount > 1 && (
         <MobileMultiDayView
           days={visibleDays}
+          calendarReadOnlyById={calendarReadOnlyById}
           onSelectDate={(day) => {
             setSelectedDate(startOfDay(day));
             changeDayCount(1);
@@ -470,6 +553,7 @@ export function MobileCalendarView({
           onBlockClick={(block) => {
             onBlockClick?.(block);
           }}
+          onTimeSlotClick={onTimeSlotClick}
         />
       )}
 
@@ -489,7 +573,7 @@ export function MobileCalendarView({
                     onClick={() => handleExternalEventClick(event)}
                     className="flex w-full items-center gap-1.5 rounded px-2 py-1 text-xs hover:brightness-90 cursor-pointer"
                     style={{
-                      backgroundColor: hexToRgba(color, 0.15),
+                      ...eventSurface(event, color, hexToRgba(color, 0.15)),
                       borderLeft: `3px solid ${hexToRgba(color, 0.6)}`,
                     }}
                     title={event.title}
@@ -520,7 +604,7 @@ export function MobileCalendarView({
                     style={{ height: HOUR_HEIGHT }}
                   >
                     <span className="absolute -top-2 right-2 text-[11px] text-muted-foreground font-medium tabular-nums">
-                      {format(setHours(selectedDate, hour), "ha").toLowerCase()}
+                      {formatHourLabel(hour)}
                     </span>
                   </div>
                 ))}
@@ -534,10 +618,17 @@ export function MobileCalendarView({
                 // pixel-to-time math against the right rect.
                 data-mobile-timeline
                 className={cn(
-                  "relative flex-1",
+                  "relative flex-1 select-none",
                   "touch-pan-y",
                   isToday && "bg-accent/5"
                 )}
+                style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
+                onClick={handleTimelineEmptyClick}
+                onTouchStart={(e) => touchCreate.handleTouchStart(e, selectedDate)}
+                onTouchMove={touchCreate.handleTouchMove}
+                onTouchEnd={touchCreate.handleTouchEnd}
+                onTouchCancel={touchCreate.handleTouchEnd}
+                onContextMenu={(e) => e.preventDefault()}
               >
                 {/* Hour grid lines */}
                 {hours.map((hour) => (
@@ -627,12 +718,27 @@ export function MobileCalendarView({
                         onTouchEnd={
                           canEdit ? touchDrag.handleTouchEnd : undefined
                         }
+                        onTouchCancel={
+                          canEdit ? touchDrag.handleTouchEnd : undefined
+                        }
+                        onTouchResizeStart={
+                          canEdit
+                            ? (e, edge) =>
+                                touchDrag.handleResizeTouchStart(
+                                  event.id,
+                                  selectedDate,
+                                  new Date(event.startTime),
+                                  new Date(event.endTime),
+                                  edge,
+                                  e
+                                )
+                            : undefined
+                        }
                       />
                     );
                   })}
 
-                {/* Live drop preview during touch drag — dashed outline at
-                the new position with the new time range label. */}
+                {/* Live drop preview during touch drag/resize */}
                 {touchDrag.dragState &&
                   (() => {
                     const previewTop = calculateYFromTime(
@@ -652,8 +758,33 @@ export function MobileCalendarView({
                         }}
                       >
                         <span className="text-[10px] font-semibold text-primary">
-                          {format(touchDrag.dragState.previewStart, "h:mm a")} –{" "}
-                          {format(touchDrag.dragState.previewEnd, "h:mm a")}
+                          {format(touchDrag.dragState.previewStart, timePattern())} –{" "}
+                          {format(touchDrag.dragState.previewEnd, timePattern())}
+                        </span>
+                      </div>
+                    );
+                  })()}
+
+                {/* Live sweep preview when creating a new block on empty space */}
+                {touchCreate.range &&
+                  (() => {
+                    const previewTop = calculateYFromTime(touchCreate.range.start);
+                    const previewMins =
+                      (touchCreate.range.end.getTime() -
+                        touchCreate.range.start.getTime()) /
+                      60000;
+                    const previewHeight = (previewMins / 60) * HOUR_HEIGHT;
+                    return (
+                      <div
+                        className="absolute inset-x-1 z-30 rounded border-2 border-dashed border-primary bg-primary/10 pointer-events-none flex items-start justify-start px-1.5 py-0.5"
+                        style={{
+                          top: `${previewTop}px`,
+                          height: `${Math.max(previewHeight, 16)}px`,
+                        }}
+                      >
+                        <span className="text-[10px] font-semibold text-primary">
+                          New block · {format(touchCreate.range.start, timePattern())} –{" "}
+                          {format(touchCreate.range.end, timePattern())}
                         </span>
                       </div>
                     );
@@ -661,15 +792,60 @@ export function MobileCalendarView({
 
                 {/* Time blocks */}
                 {!isLoading &&
-                  dayBlocks.map((block) => (
-                    <TimeBlock
-                      key={block.id}
-                      block={block}
+                  dayBlocks.map((block) => {
+                    const dragId = `${BLOCK_DRAG_PREFIX}${block.id}`;
+                    const isThisDragging = touchDrag.dragState?.eventId === dragId;
+                    return (
+                      <TimeBlock
+                        key={block.id}
+                        block={block}
+                        layout={
+                          itemLayouts.get(`block:${block.id}`) ?? DEFAULT_LAYOUT
+                        }
+                        onClick={() => onBlockClick?.(block)}
+                        onViewTask={onViewTask}
+                        disableContextMenu
+                        justEndedDrag={touchDrag.justEndedDrag}
+                        isTouchDragging={isThisDragging}
+                        onTouchStart={(e) =>
+                          touchDrag.handleTouchStart(
+                            dragId,
+                            selectedDate,
+                            new Date(block.startTime),
+                            new Date(block.endTime),
+                            e
+                          )
+                        }
+                        onTouchMove={touchDrag.handleTouchMove}
+                        onTouchEnd={touchDrag.handleTouchEnd}
+                        onTouchCancel={touchDrag.handleTouchEnd}
+                        onTouchResizeStart={(e, edge) =>
+                          touchDrag.handleResizeTouchStart(
+                            dragId,
+                            selectedDate,
+                            new Date(block.startTime),
+                            new Date(block.endTime),
+                            edge,
+                            e
+                          )
+                        }
+                      />
+                    );
+                  })}
+
+                {/* Actual time worked, next to the planned blocks */}
+                {!isLoading &&
+                  daySessions.map((session) => (
+                    <WorkSessionBlock
+                      key={session.id}
+                      session={session}
+                      displayDate={selectedDate}
+                      blocks={timeBlocks}
                       layout={
-                        itemLayouts.get(`block:${block.id}`) ?? DEFAULT_LAYOUT
+                        itemLayouts.get(`session:${session.id}`) ??
+                        DEFAULT_LAYOUT
                       }
-                      onClick={() => onBlockClick?.(block)}
-                      onViewTask={onViewTask}
+                      onClick={() => onViewTask?.(session.taskId)}
                     />
                   ))}
               </div>
@@ -717,6 +893,7 @@ export function MobileCalendarView({
         event={selectedExternalEvent}
         open={externalEventSheetOpen}
         onOpenChange={handleExternalEventSheetOpenChange}
+        onCreateTask={handleCreateTaskFromEvent}
         rangeFrom={fromDate}
         rangeTo={toDate}
         calendarReadOnly={
@@ -730,6 +907,16 @@ export function MobileCalendarView({
             ? calendarProviderById.get(selectedExternalEvent.calendarId)
             : undefined
         }
+      />
+
+      <AddTaskModal
+        open={taskFromEventOpen}
+        onOpenChange={(next) => {
+          setTaskFromEventOpen(next);
+          if (!next) setTaskFromEventSeed(null);
+        }}
+        scheduledDate={taskFromEventSeed?.scheduledDate}
+        initialTitle={taskFromEventSeed?.title}
       />
     </div>
   );

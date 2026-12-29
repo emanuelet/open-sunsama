@@ -24,12 +24,14 @@ import { CommandItem } from "./command-item";
 import { ResultItem } from "./result-item";
 import { CreateTaskItem } from "./create-task-item";
 import { useCommandContext } from "./use-command-context";
+import { timePattern } from "@/lib/time-format";
 
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelectTask: (task: Task) => void;
   onAddTask: () => void;
+  onImportTask: () => void;
 }
 
 export function CommandPalette({
@@ -37,6 +39,7 @@ export function CommandPalette({
   onOpenChange,
   onSelectTask,
   onAddTask,
+  onImportTask,
 }: CommandPaletteProps) {
   const [query, setQuery] = React.useState("");
   const [selectedIndex, setSelectedIndex] = React.useState(0);
@@ -49,6 +52,7 @@ export function CommandPalette({
   const navigate = useNavigate();
   const commandContext = useCommandContext({
     onAddTask,
+    onImportTask,
     closeSearch: () => onOpenChange(false),
   });
 
@@ -406,7 +410,7 @@ function formatEventWhen(startTime: string, isAllDay: boolean) {
   const start = new Date(startTime);
   if (isAllDay) return format(start, "MMM d");
   if (isSameDay(start, new Date()))
-    return format(start, "h:mm a").toLowerCase();
+    return format(start, timePattern()).toLowerCase();
   return format(start, "MMM d");
 }
 

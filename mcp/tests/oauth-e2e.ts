@@ -463,7 +463,7 @@ async function main() {
   );
 
   const { tools } = await client.listTools();
-  check("lists all 47 tools", tools.length === 47, tools.length);
+  check("lists all 51 tools", tools.length === 51, tools.length);
   check(
     "OAuth grant includes ideas scopes",
     ["ideas:read", "ideas:write"].every((s) =>
@@ -590,6 +590,85 @@ async function main() {
     profile.content
   );
 
+  console.log("\nProjects through the authenticated MCP client");
+  const initialProjects = await client.callTool({
+    name: "list_projects",
+    arguments: {},
+  });
+  check(
+    "list_projects works through OAuth",
+    !initialProjects.isError &&
+      toolText(initialProjects).includes("No projects found."),
+    initialProjects.content
+  );
+  const createdProject = await client.callTool({
+    name: "create_project",
+    arguments: { name: "OAuth Project", color: "#3B82F6" },
+  });
+  const createdProjectText = toolText(createdProject);
+  const projectId = createdProjectText.match(/ID: ([0-9a-f-]{36})/)?.[1];
+  check(
+    "create_project works through OAuth",
+    !createdProject.isError && !!projectId,
+    createdProjectText
+  );
+  const listedProjects = await client.callTool({
+    name: "list_projects",
+    arguments: {},
+  });
+  check(
+    "list_projects returns the new project",
+    !listedProjects.isError &&
+      toolText(listedProjects).includes("OAuth Project"),
+    listedProjects.content
+  );
+  const updatedProject = await client.callTool({
+    name: "update_project",
+    arguments: { id: projectId, name: "Renamed OAuth Project" },
+  });
+  check(
+    "update_project renames the project through OAuth",
+    !updatedProject.isError &&
+      toolText(updatedProject).includes("Renamed OAuth Project"),
+    updatedProject.content
+  );
+  const projectTask = await client.callTool({
+    name: "create_task",
+    arguments: { title: "Project-scoped OAuth task", projectId },
+  });
+  const projectTaskId = toolText(projectTask).match(/ID: ([0-9a-f-]{36})/)?.[1];
+  check(
+    "create_task accepts projectId through OAuth",
+    !projectTask.isError && !!projectTaskId,
+    projectTask.content
+  );
+  const projectFilteredTasks = await client.callTool({
+    name: "list_tasks",
+    arguments: { projectId, backlog: true },
+  });
+  check(
+    "list_tasks filters by projectId through OAuth",
+    !projectFilteredTasks.isError &&
+      toolText(projectFilteredTasks).includes("Project-scoped OAuth task"),
+    projectFilteredTasks.content
+  );
+  const deletedProject = await client.callTool({
+    name: "delete_project",
+    arguments: { id: projectId },
+  });
+  check(
+    "delete_project works through OAuth",
+    !deletedProject.isError &&
+      toolText(deletedProject).includes("deleted successfully"),
+    deletedProject.content
+  );
+  if (projectTaskId) {
+    await client.callTool({
+      name: "delete_task",
+      arguments: { id: projectTaskId },
+    });
+  }
+
   console.log("\nIdeas through the authenticated MCP client");
   async function ideaTool<T>(
     name: string,
@@ -705,7 +784,7 @@ async function main() {
     columnId: firstColumn,
     title: "MCP card",
     notes: "Try the full flow",
-    priority: "P1",
+    tags: ["mcp"],
   });
   const idea2 = await ideaTool<Idea>("create_idea", {
     boardId: board.id,
@@ -913,7 +992,7 @@ async function main() {
       {
         action: "update_idea",
         id: bulkCardId,
-        data: { columnId: bulkColumnId, priority: "P0" },
+        data: { columnId: bulkColumnId, tags: ["bulk"] },
       },
       {
         action: "create_subtask",

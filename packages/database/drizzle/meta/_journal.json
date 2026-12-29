@@ -64,6 +64,20 @@
       "when": 1793192296829,
       "tag": "0008_flat_hobgoblin",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793899447618,
+      "tag": "0009_work_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795160624018,
+      "tag": "0010_projects",
+      "breakpoints": true
     }
   ]
 }

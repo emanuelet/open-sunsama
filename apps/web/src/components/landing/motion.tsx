@@ -158,7 +158,11 @@ export function CountUp({
   }, [inView, target, duration]);
 
   return (
-    <span ref={ref}>{match ? `${match[1]}${current}${match[3]}` : value}</span>
+    <span ref={ref}>
+      {!match || typeof window === "undefined"
+        ? value
+        : `${match[1]}${current}${match[3]}`}
+    </span>
   );
 }
 

@@ -9,10 +9,12 @@ import {
 import type { CalendarEvent } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { declinedEventClass } from "@/lib/declined-event";
+import { eventSurface, responseLabel } from "@/lib/event-response";
 import { CalendarDays } from "lucide-react";
 import { calculateYFromTime, HOUR_HEIGHT } from "@/hooks/useCalendarDnd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui";
 import type { LayoutResult } from "./event-layout";
+import { timePattern, timePatternNoPeriod } from "@/lib/time-format";
 
 const COLUMN_GAP_PCT = 1; // gap between side-by-side overlapping events
 
@@ -59,6 +61,8 @@ interface ExternalEventProps {
   onTouchStart?: (e: React.TouchEvent) => void;
   onTouchMove?: (e: React.TouchEvent) => void;
   onTouchEnd?: (e: React.TouchEvent) => void;
+  onTouchCancel?: (e: React.TouchEvent) => void;
+  onTouchResizeStart?: (e: React.TouchEvent, edge: "top" | "bottom") => void;
   /**
    * Visual-only "this chip is currently being dragged on touch".
    * The mobile drag hook sets this; the chip uses it to apply
@@ -106,6 +110,8 @@ export function ExternalEvent({
   onTouchStart,
   onTouchMove,
   onTouchEnd,
+  onTouchCancel,
+  onTouchResizeStart,
   isTouchDragging = false,
   className,
 }: ExternalEventProps) {
@@ -156,7 +162,7 @@ export function ExternalEvent({
     // a move-event drag. The DnD hook tracks `justEndedDrag` to
     // suppress the trailing click when the mouse actually moved.
     if (!onDragStart) return;
-    if ((e.target as HTMLElement).dataset.resize) return;
+    if ((e.target as HTMLElement).closest?.("[data-resize]")) return;
     onDragStart(e);
   };
 
@@ -200,7 +206,7 @@ export function ExternalEvent({
             // between sub-columns to keep them visually distinct.
             left: `calc(${(100 / layout.columnCount) * layout.lane}% + ${layout.lane === 0 ? "4px" : "1px"})`,
             width: `calc(${100 / layout.columnCount - COLUMN_GAP_PCT}% - ${layout.lane === 0 ? "4px" : "1px"})`,
-            backgroundColor: hexToRgba(color, 0.2),
+            ...eventSurface(event, color, hexToRgba(color, 0.2)),
             borderColor: color,
             // Suppress iOS Safari's text-selection callout on
             // long-press — it would otherwise race with our 400ms
@@ -217,9 +223,13 @@ export function ExternalEvent({
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchCancel}
+          onContextMenu={(e) => {
+            if (onTouchStart) e.preventDefault();
+          }}
           role="button"
           tabIndex={0}
-          aria-label={`Calendar event: ${event.title} from ${format(startTime, "h:mm a")} to ${format(endTime, "h:mm a")}`}
+          aria-label={`Calendar event: ${event.title} from ${format(startTime, timePattern())} to ${format(endTime, timePattern())}`}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.stopPropagation();
@@ -228,23 +238,57 @@ export function ExternalEvent({
           }}
         >
           {/* Top resize handle — only when editable. Tagged with
-                `data-resize` so the body's mousedown bails out. */}
-          {onResizeStart && !continuesFromPriorDay && (
+                `data-resize` so the body's mousedown/touchstart bails out. */}
+          {(onResizeStart || onTouchResizeStart) && !continuesFromPriorDay && (
             <div
               data-resize="top"
               title="Drag to change start time"
-              onMouseDown={handleTopResize}
-              className="absolute top-0 left-0 right-0 z-20 h-2 cursor-ns-resize hover:bg-foreground/10 rounded-t-md"
-            />
+              onMouseDown={onResizeStart ? handleTopResize : undefined}
+              onTouchStart={
+                onTouchResizeStart
+                  ? (e) => {
+                      e.stopPropagation();
+                      onTouchResizeStart(e, "top");
+                    }
+                  : undefined
+              }
+              className={cn(
+                "absolute top-0 left-0 right-0 z-20 cursor-ns-resize hover:bg-foreground/10 rounded-t-md",
+                onTouchResizeStart
+                  ? "h-3.5 -mt-1.5 touch-none flex items-center justify-center"
+                  : "h-2"
+              )}
+            >
+              {onTouchResizeStart && (
+                <span className="h-0.5 w-6 rounded-full bg-foreground/25" />
+              )}
+            </div>
           )}
           {/* Bottom resize handle */}
-          {onResizeStart && !continuesToNextDay && (
+          {(onResizeStart || onTouchResizeStart) && !continuesToNextDay && (
             <div
               data-resize="bottom"
               title="Drag to change end time"
-              onMouseDown={handleBottomResize}
-              className="absolute bottom-0 left-0 right-0 z-20 h-2 cursor-ns-resize hover:bg-foreground/10 rounded-b-md"
-            />
+              onMouseDown={onResizeStart ? handleBottomResize : undefined}
+              onTouchStart={
+                onTouchResizeStart
+                  ? (e) => {
+                      e.stopPropagation();
+                      onTouchResizeStart(e, "bottom");
+                    }
+                  : undefined
+              }
+              className={cn(
+                "absolute bottom-0 left-0 right-0 z-20 cursor-ns-resize hover:bg-foreground/10 rounded-b-md",
+                onTouchResizeStart
+                  ? "h-3.5 -mb-1.5 touch-none flex items-center justify-center"
+                  : "h-2"
+              )}
+            >
+              {onTouchResizeStart && (
+                <span className="h-0.5 w-6 rounded-full bg-foreground/25" />
+              )}
+            </div>
           )}
           {/* Content */}
           <div
@@ -275,7 +319,8 @@ export function ExternalEvent({
             {/* Time range - muted text, hide if too compact */}
             {!isCompact && (
               <p className="truncate text-xs text-foreground/70">
-                {format(startTime, "h:mm")} - {format(endTime, "h:mm a")}
+                {format(startTime, timePatternNoPeriod())} -{" "}
+                {format(endTime, timePattern())}
               </p>
             )}
 
@@ -292,10 +337,10 @@ export function ExternalEvent({
         <div className="space-y-1">
           <p className="font-medium">{event.title}</p>
           <p className="text-xs text-muted-foreground">
-            {format(startTime, "MMM d, h:mm a")} -{" "}
+            {format(startTime, `MMM d, ${timePattern()}`)} -{" "}
             {isSameDay(startTime, endTime)
-              ? format(endTime, "h:mm a")
-              : format(endTime, "MMM d, h:mm a")}
+              ? format(endTime, timePattern())
+              : format(endTime, `MMM d, ${timePattern()}`)}
           </p>
           {(continuesFromPriorDay || continuesToNextDay) && (
             <p className="text-xs text-muted-foreground/80 italic">
@@ -313,6 +358,11 @@ export function ExternalEvent({
             />
             <span>{calendarName}</span>
           </div>
+          {responseLabel(event) && (
+            <p className="text-xs text-muted-foreground">
+              {responseLabel(event)}
+            </p>
+          )}
           {event.location && (
             <p className="text-xs text-muted-foreground">📍 {event.location}</p>
           )}
@@ -355,7 +405,7 @@ export function AllDayEvent({ event, onClick, className }: AllDayEventProps) {
             className
           )}
           style={{
-            backgroundColor: hexToRgba(color, 0.15),
+            ...eventSurface(event, color, hexToRgba(color, 0.15)),
             borderLeft: `3px solid ${hexToRgba(color, 0.6)}`,
           }}
           onClick={handleClick}
@@ -383,6 +433,11 @@ export function AllDayEvent({ event, onClick, className }: AllDayEventProps) {
             />
             <span>{calendarName}</span>
           </div>
+          {responseLabel(event) && (
+            <p className="text-xs text-muted-foreground">
+              {responseLabel(event)}
+            </p>
+          )}
           {event.location && (
             <p className="text-xs text-muted-foreground">📍 {event.location}</p>
           )}

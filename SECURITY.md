@@ -15,7 +15,7 @@ We take the security of Open Sunsama seriously. If you believe you have found a 
 
 ### Please Do
 
-- **Email us directly** at [security@circo.so](mailto:security@circo.so)
+- **Report privately via GitHub** using [GitHub Private Vulnerability Reporting](https://github.com/kaijiabo/open-sunsama/security/advisories/new) (Security tab → Advisories → Report a vulnerability)
 - **Provide details** about the vulnerability, including:
   - Type of issue (e.g., SQL injection, XSS, authentication bypass)
   - Full paths of source file(s) related to the issue
@@ -103,8 +103,7 @@ We do not currently have a formal bug bounty program. However, we deeply appreci
 
 ## Contact
 
-- **Security issues**: [security@circo.so](mailto:security@circo.so)
+- **Security issues**: [GitHub Private Vulnerability Reporting](https://github.com/kaijiabo/open-sunsama/security/advisories/new)
 - **General inquiries**: [ceo@circo.so](mailto:ceo@circo.so)
-- **PGP Key**: Available upon request
 
 Thank you for helping keep Open Sunsama and our users safe!

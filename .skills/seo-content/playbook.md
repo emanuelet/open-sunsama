@@ -2,7 +2,7 @@
 
 Read this fully before writing. These rules are hard: every post ships only when it meets all of them.
 
-Posts live at `apps/web/src/content/blog/<slug>/index.mdx`. Look at two recent posts for the file format (for example `sunsama-mcp` and `best-free-sunsama-alternatives`).
+Posts live at `apps/web/src/content/blog/<slug>/index.mdx`. Look at two recent posts for the file format (for example `sunsama-mcp` and `best-sunsama-alternatives`).
 
 Research inputs:
 
@@ -33,7 +33,7 @@ Research inputs:
 
 ### Open Sunsama (only claim these)
 
-- Code on GitHub: https://github.com/ShadowWalker2014/open-sunsama. Self-host with Docker: /docs/self-hosting/docker.
+- Code on GitHub: https://github.com/kaijiabo/open-sunsama. Self-host with Docker: /docs/self-hosting/docker.
 - **License:** the "Open Sunsama Non-Commercial License", not an OSI license like MIT or GPL. Keep the brand line "open-source daily planner", but in any post about open source, self-hosting or licenses, and in one FAQ there, say plainly: "The code is public on GitHub. It uses a non-commercial license: you can read it, run it and self-host it for personal use. Companies need a commercial license." Never call it MIT, GPL or OSI-approved.
 - Daily planning on a kanban board of days (Today, Tomorrow, backlog). Drag tasks between days.
 - Time blocking: drag tasks onto the calendar and resize blocks, in day and week views. (In week view only external calendar events can be dragged today.)
@@ -42,14 +42,14 @@ Research inputs:
 - Command palette (Cmd+K) and keyboard-first navigation.
 - Ideas boards: someday/maybe boards with columns and cards.
 - Unfinished tasks roll over to the next day (set in Settings). Recurring tasks. Estimated vs actual time, tracked by the focus timer ("planned vs actual"). Reminders and notifications. Real-time sync across devices.
-- **Apps: web, plus desktop for Mac, Windows and Linux (/download).** There is NO iOS or Android app. On phones, Open Sunsama runs as a mobile-friendly web app in the browser. Never claim App Store or Play Store apps.
-- **AI native:** a hosted MCP server at https://api.opensunsama.com/mcp with OAuth sign-in. It works in Claude (claude.ai, Claude Desktop, Claude Code), ChatGPT, Cursor and any MCP client. 24 tools cover tasks, subtasks, time blocks (with estimate and actual minutes), read-only calendar events from connected Google, Outlook and iCloud calendars (title, time, calendar, location; never attendees or descriptions), the schedule for a day (meetings and time blocks together), and the user profile. There is also a public REST API with API keys.
+- **Apps: web, plus desktop for Mac, Windows and Linux (/download).** The mobile app is early: an Android APK and an iOS TestFlight build, not in the App Store or Play Store (as of November 2026). On phones it also runs as a mobile-friendly web app. Never claim App Store or Play Store apps.
+- **AI native:** a hosted MCP server at https://api.opensunsama.com/mcp with OAuth sign-in. It works in Claude (claude.ai, Claude Desktop, Claude Code), ChatGPT, Cursor and any MCP client. 47 tools cover tasks, subtasks, time blocks (with estimate and actual minutes), Ideas boards (boards, columns, cards, checklists, promote to task), read-only calendar events from connected Google, Outlook and iCloud calendars (title, time, calendar, location; never attendees or descriptions), the schedule for a day (meetings and time blocks together), and the user profile. There is also a public REST API with API keys.
 - **Known gaps (say them when relevant, don't hide them):** calendar events are read-only over MCP (the AI can't create or move meetings). There are no built-in task integrations (Slack, Asana, Jira and so on), no Todoist or Sunsama importer, no auto-scheduler, and no guided planning ritual. The prebuilt desktop app can't point at a self-hosted server.
 - Doc links: /docs/mcp/overview, /docs/mcp/claude, /docs/mcp/chatgpt, /docs/mcp/cursor, /docs/mcp/claude-desktop, /docs/mcp/local-server, /docs/api/authentication (there is no /docs/api index page), /docs/self-hosting/docker.
 
 ### The market (checked September 2026; re-check every run)
 
-- Sunsama HAS an official MCP server and an AI assistant ("Sunny"), both out of beta since August 2026, included in Pro. It is listed in ChatGPT's plugin directory. Sunsama has NO public REST API; the request has been open on its roadmap since December 2019. Never claim Sunsama lacks MCP or AI.
+- Sunsama HAS an official MCP server and an AI assistant ("Sunny"), both out of beta since August 2026, included in Pro. Since late 2026 it also has Autoplan ("agentic daily planning", beta, on for new workspaces): it drafts the day from a short prompt and you review it; it does not re-plan on its own when meetings move. It is listed in ChatGPT's plugin directory. Sunsama has NO public REST API; the request has been open on its roadmap since December 2019. Never claim Sunsama lacks MCP or AI.
 - Most rivals now ship MCP servers: Todoist (official, https://ai.todoist.net/mcp), Akiflow (since June 2026), Reclaim, TickTick, FlowSavvy (Pro), Ellie (beta), Routine (local only). Google has an official Calendar MCP in developer preview. MCP alone is no longer our edge; ownership is.
 - Dropbox acquired Reclaim.ai in August 2024. Clockwise shut down on 27 March 2026.
 - ChatGPT calls connectors "Plugins" (chatgpt.com/plugins). Custom MCP connectors need developer mode on Plus, Pro, Business, Enterprise or Edu, on the web. Claude custom connectors work on every plan (Free gets one).

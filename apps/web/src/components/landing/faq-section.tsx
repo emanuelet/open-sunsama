@@ -6,14 +6,14 @@
 import { FaqSection as KitFaqSection } from "@/components/marketing/faq-section";
 import type { MarketingFaq } from "@/content/marketing/types";
 
-const FAQS: MarketingFaq[] = [
+export const FAQS: MarketingFaq[] = [
   {
     question: "Is Open Sunsama open source?",
     answer:
       "Yes. The code is public on GitHub. It uses a non-commercial license: you can read it, run it and self-host it for personal use. Companies need a commercial license.",
     link: {
       label: "See the code on GitHub",
-      href: "https://github.com/ShadowWalker2014/open-sunsama",
+      href: "https://github.com/kaijiabo/open-sunsama",
     },
   },
   {
@@ -43,7 +43,7 @@ const FAQS: MarketingFaq[] = [
   {
     question: "Is there a phone app?",
     answer:
-      "Not in the app stores yet. On your phone, open Open Sunsama in the browser. It works as a mobile web app and syncs with your other devices. Desktop apps are ready for Mac, Windows and Linux.",
+      "Not in the app stores yet. The phone app is an early Android APK and an iOS TestFlight build. You can also open Open Sunsama in your phone's browser, where it works as a mobile web app and syncs with your other devices. Desktop apps are ready for Mac, Windows and Linux.",
     link: { label: "Get the desktop app", href: "/download" },
   },
 ];
@@ -52,7 +52,7 @@ export function FaqSection() {
   return (
     <KitFaqSection
       heading="Questions people ask."
-      lead="Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/ShadowWalker2014/open-sunsama/issues)."
+      lead="Something missing? Read the [docs](/docs) or ask on [GitHub](https://github.com/kaijiabo/open-sunsama/issues)."
       items={FAQS}
       className="py-24"
     />

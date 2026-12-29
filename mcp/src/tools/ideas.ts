@@ -8,7 +8,6 @@ const id = z.string().uuid();
 const position = z.number().int().nonnegative();
 const name = z.string().min(1).max(120);
 const title = z.string().min(1).max(500);
-const priority = z.enum(["P0", "P1", "P2", "P3"]);
 const icon = z
   .string()
   .min(1)
@@ -16,7 +15,9 @@ const icon = z
   .regex(/^[A-Za-z0-9]+$/);
 const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 const notes = z.string().max(5000).nullable();
-const estimatedMins = z.number().int().positive().max(1440).nullable();
+const url = z.url({ protocol: /^https?$/ }).max(2048).nullable();
+const tags = z.array(z.string().trim().min(1).max(64)).max(20);
+const source = z.string().trim().min(1).max(120).nullable();
 const ids = z.array(id).min(1);
 
 const boardFields = {
@@ -31,15 +32,17 @@ const ideaFields = {
   columnId: id,
   title,
   notes: notes.optional(),
-  estimatedMins: estimatedMins.optional(),
-  priority: priority.optional(),
+  url: url.optional(),
+  tags: tags.optional(),
+  source: source.optional(),
   position: position.optional(),
 };
 const ideaChanges = {
   title: title.optional(),
   notes: notes.optional(),
-  estimatedMins: estimatedMins.optional(),
-  priority: priority.optional(),
+  url: url.optional(),
+  tags: tags.optional(),
+  source: source.optional(),
   columnId: id.optional(),
   position: position.optional(),
   completedAt: z.string().datetime().nullable().optional(),
@@ -311,8 +314,9 @@ export function registerIdeaTools(server: McpServer, api: ApiClient): void {
       columnId: id,
       title,
       notes: notes.optional(),
-      estimatedMins: estimatedMins.optional(),
-      priority: priority.optional(),
+      url: url.optional(),
+      tags: tags.optional(),
+      source: source.optional(),
       position: position.optional(),
     },
     async (input) =>
@@ -327,8 +331,9 @@ export function registerIdeaTools(server: McpServer, api: ApiClient): void {
       id,
       title: title.optional(),
       notes: notes.optional(),
-      estimatedMins: estimatedMins.optional(),
-      priority: priority.optional(),
+      url: url.optional(),
+      tags: tags.optional(),
+      source: source.optional(),
       columnId: id.optional(),
       position: position.optional(),
       completedAt: z.string().datetime().nullable().optional(),

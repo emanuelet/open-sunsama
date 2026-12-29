@@ -1,14 +1,15 @@
 export const frontmatter = {
   title: "Tasks API",
   description:
-    "Complete reference for the Tasks API endpoints. Create, read, update, and delete tasks programmatically.",
+    "Complete reference for the 8 Open Sunsama Tasks API endpoints: list, create, update, complete, reorder, and roll over tasks with P0–P3 priorities.",
   order: 2,
   section: "api",
+  updated: "2026-12-13",
 };
 
-The Tasks API lets you manage tasks in Open Sunsama. All endpoints require authentication via JWT token or API key with the appropriate scopes.
+The Tasks API exposes 8 REST endpoints under `/tasks` to list, create, update, complete, reorder, and roll over tasks with 4 priority levels (`P0`–`P3`), time estimates, and notes up to 10,000 characters. All endpoints require a JWT token or scoped API key.
 
-## Task Object
+## What does an Open Sunsama Task object contain?
 
 ```json
 {

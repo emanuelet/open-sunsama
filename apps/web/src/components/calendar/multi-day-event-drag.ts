@@ -16,6 +16,34 @@ function minutesFromMidnight(d: Date): number {
   return d.getHours() * 60 + d.getMinutes();
 }
 
+/**
+ * Compute an item's new top pixel position inside the active day column during
+ * a drag. `originColumnTop` and `activeColumnTop` are viewport-relative
+ * `getBoundingClientRect().top` values of elements inside the scroll viewport,
+ * so they already account for scrollTop — adding scrollTop again shifts dragged
+ * events upward (often clamping to 0 / 12:00 AM).
+ */
+export function calculateScrolledMoveTopPx({
+  clientY,
+  activeColumnTop,
+  startY,
+  originColumnTop,
+  initialStart,
+}: {
+  clientY: number;
+  activeColumnTop: number;
+  startY: number;
+  originColumnTop: number;
+  initialStart: Date;
+}): number {
+  const initialTopPx =
+    ((minutesFromMidnight(initialStart) - TIMELINE_START_HOUR * 60) / 60) *
+    HOUR_HEIGHT;
+  const cursorOffsetWithinEvent = startY - originColumnTop - initialTopPx;
+  const relativeY = clientY - activeColumnTop;
+  return relativeY - cursorOffsetWithinEvent;
+}
+
 export type EventDragMode = "move" | "resize-top" | "resize-bottom";
 
 export interface EventDragState {
@@ -32,6 +60,10 @@ export interface EventDragState {
    * this equals originDayDate).
    */
   currentDayDate: Date;
+  /** Column element where the drag started (used for live rect reads). */
+  originColumnEl: HTMLElement | null;
+  /** Column element the cursor is currently over. */
+  currentColumnEl: HTMLElement | null;
   /** Bounding rect of the ORIGIN column at drag start. */
   originColumnRect: DOMRect;
   /**
@@ -40,9 +72,6 @@ export interface EventDragState {
    * updates whenever the cursor crosses to a new column.
    */
   currentColumnRect: DOMRect;
-  /** scrollTop at drag start, used to compensate for mid-drag scroll. */
-  scrollTopAtStart: number;
-  scrollEl: HTMLElement | null;
   startX: number;
   startY: number;
   initialStart: Date;
@@ -85,6 +114,7 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
   const [dragState, setDragStateRaw] = React.useState<EventDragState | null>(
     null
   );
+  const [justEndedDrag, setJustEndedDrag] = React.useState(false);
   // The document listeners read the ref, so it must change in the same
   // tick as the mouse. Syncing it from an effect lagged a render behind,
   // and a quick drag dropped where the cursor had been, not where it was
@@ -124,18 +154,14 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
       const column = target.closest<HTMLElement>("[data-day-column]");
       if (!column) return;
       const columnRect = column.getBoundingClientRect();
-      const scrollEl =
-        column.closest<HTMLElement>("[data-radix-scroll-area-viewport]") ??
-        null;
-      const scrollTopAtStart = scrollEl?.scrollTop ?? 0;
       setDragState({
         eventId,
         originDayDate: dayDate,
         currentDayDate: dayDate,
+        originColumnEl: column,
+        currentColumnEl: column,
         originColumnRect: columnRect,
         currentColumnRect: columnRect,
-        scrollTopAtStart,
-        scrollEl,
         startX: e.clientX,
         startY: e.clientY,
         initialStart: eventStart,
@@ -163,10 +189,10 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
         eventId: id,
         originDayDate: outside,
         currentDayDate: outside,
+        originColumnEl: null,
+        currentColumnEl: null,
         originColumnRect: emptyRect,
         currentColumnRect: emptyRect,
-        scrollTopAtStart: 0,
-        scrollEl: null,
         startX: e.clientX,
         startY: e.clientY,
         initialStart: outside,
@@ -196,8 +222,6 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
         handleExternalMove(ds, e);
         return;
       }
-      const liveScroll = ds.scrollEl?.scrollTop ?? ds.scrollTopAtStart;
-      const scrollDelta = liveScroll - ds.scrollTopAtStart;
       // Either axis counts: a sideways drag moves the item to another day
       // at the same time.
       const movedEnough =
@@ -214,7 +238,9 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
       // can drag an event from Mon → Wed. Resize stays pinned to the
       // origin column (resizing across days isn't a coherent gesture).
       let nextDayDate = ds.currentDayDate;
-      let nextColumnRect = ds.currentColumnRect;
+      let nextColumnEl = ds.currentColumnEl;
+      let nextColumnRect =
+        ds.currentColumnEl?.getBoundingClientRect() ?? ds.currentColumnRect;
       if (ds.mode === "move") {
         // elementFromPoint is cheap (browser hit-test); walk up to the
         // marked column root and read its `data-day` ISO date.
@@ -224,6 +250,7 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
           const parsed = new Date(column.dataset.day);
           if (!Number.isNaN(parsed.getTime())) {
             nextDayDate = parsed;
+            nextColumnEl = column;
             nextColumnRect = column.getBoundingClientRect();
           }
         }
@@ -231,34 +258,26 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
         // hour gutter), keep the last valid column.
       }
 
-      // The cursor's Y relative to the active column's top, accounting
-      // for mid-drag scroll. For resize this is the origin column;
-      // for move this is whichever column the cursor is over.
+      // Live column rect already reflects any mid-drag scrolling inside the
+      // ScrollArea viewport, so `clientY - activeColumnRect.top` is exact.
       const activeColumnRect =
-        ds.mode === "move" ? nextColumnRect : ds.originColumnRect;
+        ds.mode === "move"
+          ? nextColumnRect
+          : (ds.originColumnEl?.getBoundingClientRect() ?? ds.originColumnRect);
       const activeDayDate = ds.mode === "move" ? nextDayDate : ds.originDayDate;
-      const relativeY = e.clientY - activeColumnRect.top + scrollDelta;
+      const relativeY = e.clientY - activeColumnRect.top;
 
       let previewStart: Date;
       let previewEnd: Date;
 
       if (ds.mode === "move") {
-        // Anchor the event's top edge to the cursor by computing the
-        // offset between cursor's start position and event's top, then
-        // shifting the new top by the same offset. The offset is
-        // computed against the ORIGIN column (where the cursor was
-        // first picked up); the resulting Y is then applied against
-        // the ACTIVE column (which may now be a different day).
-        const initialTopPx =
-          ((minutesFromMidnight(ds.initialStart) - TIMELINE_START_HOUR * 60) /
-            60) *
-          HOUR_HEIGHT;
-        const cursorOffsetWithinEvent =
-          ds.startY -
-          ds.originColumnRect.top +
-          ds.scrollTopAtStart -
-          initialTopPx;
-        const newTopPx = relativeY - cursorOffsetWithinEvent;
+        const newTopPx = calculateScrolledMoveTopPx({
+          clientY: e.clientY,
+          activeColumnTop: activeColumnRect.top,
+          startY: ds.startY,
+          originColumnTop: ds.originColumnRect.top,
+          initialStart: ds.initialStart,
+        });
         const rawStart = calculateTimeFromY(
           Math.max(0, newTopPx),
           activeDayDate
@@ -362,6 +381,7 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
         previewEnd,
         moved: movedEnough,
         currentDayDate: nextDayDate,
+        currentColumnEl: nextColumnEl,
         currentColumnRect: nextColumnRect,
       });
     };
@@ -420,6 +440,8 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
           ds.previewEnd,
           ds.mode
         );
+        setJustEndedDrag(true);
+        setTimeout(() => setJustEndedDrag(false), 0);
       }
       setDragState(null);
     };
@@ -442,7 +464,7 @@ export function useMultiDayEventDrag(options: EventDragOptions) {
     dragState,
     startDrag,
     startExternalDrag,
-    /** True for the duration of any drag past the click threshold — used to suppress trailing click. */
-    justEndedDrag: dragState?.moved ?? false,
+    /** True briefly after a drag past the click threshold — used to suppress trailing click. */
+    justEndedDrag: justEndedDrag || (dragState?.moved ?? false),
   };
 }

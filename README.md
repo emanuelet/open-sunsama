@@ -6,7 +6,7 @@
 
 ### Daily planning, done right.
 
-The open-source daily planner for time-blocking, focused work, and seamless AI integration.<br />
+The open-source daily planner and time-blocking alternative to Sunsama, Motion, and Akiflow.<br />
 **AI native:** control it from any agent, including **Claude**, **ChatGPT**, Cursor, Claude Code, or any MCP client, with one URL and no API key.
 
 <br />
@@ -14,7 +14,7 @@ The open-source daily planner for time-blocking, focused work, and seamless AI i
 [![Open the app](https://img.shields.io/badge/Open_the_app-opensunsama.com-F97316?style=for-the-badge)](https://opensunsama.com)
 [![Connect Claude](https://img.shields.io/badge/Claude-Add_connector-D97757?style=for-the-badge&logo=claude&logoColor=white)](#-connect-claude-or-chatgpt-in-30-seconds)
 [![Connect ChatGPT](https://img.shields.io/badge/ChatGPT-Add_app-10A37F?style=for-the-badge)](#-connect-claude-or-chatgpt-in-30-seconds)
-[![GitHub stars](https://img.shields.io/github/stars/ShadowWalker2014/open-sunsama?style=for-the-badge&logo=github&color=yellow)](https://github.com/ShadowWalker2014/open-sunsama/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/kaijiabo/open-sunsama?style=for-the-badge&logo=github&color=yellow)](https://github.com/kaijiabo/open-sunsama/stargazers)
 
 [**Website**](https://opensunsama.com) · [**Docs**](https://opensunsama.com/docs) · [**Connect your AI**](https://opensunsama.com/docs/mcp/overview) · [**Self-host**](#-get-started) · [**Download apps**](https://opensunsama.com/download)
 
@@ -38,7 +38,7 @@ Most planners are closed boxes that your AI assistant can't see into. Open Sunsa
 - **🤖 Your AI plans with you.** Claude and ChatGPT can read your schedule, create and prioritize tasks, time-block your day, and close things out through a secure one-click connector.
 - **🗓️ Sunsama-style daily planning.** A kanban board of days, drag-and-drop time blocking, focus mode with a timer, and rollover of unfinished work.
 - **🔓 Open source and self-hostable.** Run it on your own server, read every line, and extend it through a full REST API.
-- **🖥️ Everywhere you work.** Web, desktop (macOS, Windows, Linux), and mobile, with light and dark themes and keyboard-first navigation.
+- **🖥️ Everywhere you work.** Web and desktop (macOS, Windows, Linux), plus an early Android APK and iOS TestFlight build, with light and dark themes and keyboard-first navigation.
 
 <br />
 
@@ -89,6 +89,12 @@ https://api.opensunsama.com/mcp
 | **Cursor**         | [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=open-sunsama&config=eyJ1cmwiOiJodHRwczovL2FwaS5vcGVuc3Vuc2FtYS5jb20vbWNwIn0=)                                                                                                     |
 | **VS Code**        | [![Add to VS Code](https://img.shields.io/badge/VS_Code-Add_MCP_server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=open-sunsama&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//api.opensunsama.com/mcp%22%7D) |
 | **Any MCP client** | Add the URL as a Streamable HTTP server with OAuth                                                                                                                                                                                                                                            |
+
+Also listed on the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.kaijiabo/open-sunsama) as `io.github.kaijiabo/open-sunsama`, on Glama, and on TensorBlock:
+
+[![Open Sunsama MCP connector](https://glama.ai/mcp/connectors/io.github.kaijiabo/open-sunsama/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.kaijiabo/open-sunsama)
+[![kaijiabo/open-sunsama MCP server](https://glama.ai/mcp/servers/kaijiabo/open-sunsama/badges/score.svg)](https://glama.ai/mcp/servers/kaijiabo/open-sunsama)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/opensunsama-com-docs-mcp-overview-3b8a64a7/badge.svg)](https://www.tensorblock.co/mcp/servers/opensunsama-com-docs-mcp-overview-3b8a64a7)
 
 Then just ask:
 
@@ -234,15 +240,16 @@ Trello-style boards for bets and side projects. Promote an idea to a real task w
 
 ## 🆚 How it compares
 
-|                                               | **Open Sunsama** | Typical closed planners |
-| --------------------------------------------- | :--------------: | :---------------------: |
-| Open source & self-hostable                   |        ✅        |           ❌            |
-| AI native: control it from any agent over MCP |        ✅        |           ❌            |
-| One-click Claude & ChatGPT connector (OAuth)  |        ✅        |          Rare           |
-| Full REST API with scoped keys                |        ✅        |         Limited         |
-| Daily planning board + time blocking          |        ✅        |           ✅            |
-| Focus timer, routines, rollover               |        ✅        |         Varies          |
-| Web, desktop, and mobile apps                 |        ✅        |           ✅            |
+|                                               |       **Open Sunsama**       |         Typical closed planners         |
+| --------------------------------------------- | :--------------------------: | :-------------------------------------: |
+| Open source & self-hostable                   |              ✅              |                   ❌                    |
+| AI native: control it from any agent over MCP |              ✅              |                   ❌                    |
+| One-click Claude & ChatGPT connector (OAuth)  |              ✅              |                  Rare                   |
+| Full REST API with scoped keys                |              ✅              |                 Limited                 |
+| Daily planning board + time blocking          |              ✅              |                   ✅                    |
+| Focus timer, routines, rollover               |              ✅              |                 Varies                  |
+| Web and desktop apps                          |              ✅              |                   ✅                    |
+| Phone apps                                    | ✅ App Store and Google Play | ⚠️ Early Android APK and iOS TestFlight |
 
 Switching from another tool? Read the comparisons: [Sunsama](https://opensunsama.com/alternative/sunsama) · [Motion](https://opensunsama.com/alternative/motion) · [Akiflow](https://opensunsama.com/alternative/akiflow) · [Reclaim](https://opensunsama.com/alternative/reclaim) · [Todoist](https://opensunsama.com/alternative/todoist)
 
@@ -260,15 +267,16 @@ Switching from another tool? Read the comparisons: [Sunsama](https://opensunsama
 
 ## 🛠️ MCP tools
 
-24 tools, available through the hosted connector and the local server:
+51 tools, available through the hosted connector and the local server:
 
-| Category                        | Tools                                                                                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Tasks**                       | `list_tasks` `get_task` `create_task` `update_task` `complete_task` `uncomplete_task` `delete_task` `schedule_task` `reorder_tasks`              |
-| **Time blocks**                 | `list_time_blocks` `get_time_block` `create_time_block` `update_time_block` `delete_time_block` `link_task_to_time_block` `get_schedule_for_day` |
-| **Calendar events** (read-only) | `list_calendar_events`                                                                                                                           |
-| **Subtasks**                    | `list_subtasks` `create_subtask` `toggle_subtask` `update_subtask` `delete_subtask`                                                              |
-| **Profile**                     | `get_user_profile` `update_user_profile`                                                                                                         |
+| Category                        | Tools                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tasks**                       | `list_tasks` `get_task` `create_task` `update_task` `complete_task` `uncomplete_task` `delete_task` `schedule_task` `reorder_tasks`                                                                                                                                                                                                                                                                                                         |
+| **Time blocks**                 | `list_time_blocks` `get_time_block` `create_time_block` `update_time_block` `delete_time_block` `link_task_to_time_block` `get_schedule_for_day`                                                                                                                                                                                                                                                                                            |
+| **Calendar events** (read-only) | `list_calendar_events`                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Ideas**                       | `list_idea_boards` `create_idea_board` `update_idea_board` `delete_idea_board` `reorder_idea_boards` `list_idea_columns` `create_idea_column` `update_idea_column` `delete_idea_column` `reorder_idea_columns` `list_ideas` `get_idea` `create_idea` `update_idea` `delete_idea` `reorder_ideas` `promote_idea` `list_idea_subtasks` `create_idea_subtask` `update_idea_subtask` `delete_idea_subtask` `reorder_idea_subtasks` `bulk_ideas` |
+| **Subtasks**                    | `list_subtasks` `create_subtask` `toggle_subtask` `update_subtask` `delete_subtask`                                                                                                                                                                                                                                                                                                                                                         |
+| **Profile**                     | `get_user_profile` `update_user_profile`                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ## 🧩 REST API
 
@@ -291,7 +299,7 @@ Scopes: `tasks:read` `tasks:write` `time-blocks:read` `time-blocks:write` `ideas
 **Self-host with Docker:**
 
 ```bash
-git clone https://github.com/ShadowWalker2014/open-sunsama.git
+git clone https://github.com/kaijiabo/open-sunsama.git
 cd open-sunsama
 docker compose up -d --build   # PostgreSQL, Redis, API on :3001, web app on :3000
 ```
@@ -306,7 +314,7 @@ Open http://localhost:3000 and create your account. The API creates the database
 Prerequisites: [Bun](https://bun.sh) 1.4.3 (run `mise install` when using mise) and PostgreSQL 15+ (Homebrew's `postgresql@17`, or a hosted database such as Neon or Supabase). S3-compatible storage is optional, for file uploads.
 
 ```bash
-git clone https://github.com/ShadowWalker2014/open-sunsama.git
+git clone https://github.com/kaijiabo/open-sunsama.git
 cd open-sunsama
 mise install
 bun install
@@ -350,7 +358,7 @@ DEMO_API_URL=http://localhost:3001 DEMO_PASSWORD='Choose-a-strong-1' bun run scr
 | -------------------- | ---------------------------------------------------------------------------------- |
 | **Frontend**         | React 19, Vite, TanStack Router + Query, Tailwind CSS, Radix UI, Tiptap            |
 | **Backend**          | Hono 4, Drizzle ORM, PostgreSQL, PG Boss jobs, Zod, OAuth 2.1 authorization server |
-| **AI**               | Model Context Protocol (Streamable HTTP + stdio), 24 annotated tools               |
+| **AI**               | Model Context Protocol (Streamable HTTP + stdio), 51 annotated tools               |
 | **Desktop / mobile** | Tauri 2, Expo                                                                      |
 | **Infra**            | Bun workspaces, Turborepo, Docker, Railway                                         |
 
@@ -374,7 +382,8 @@ open-sunsama/
 - [x] Focus mode, routines (recurring tasks), and rollover
 - [x] Calendar sync: Google Calendar, Outlook, and iCloud
 - [x] Ideas boards and a ⌘K command palette
-- [x] Desktop and mobile apps
+- [x] Desktop apps
+- [ ] Phone apps in the App Store and Google Play (early Android APK and iOS TestFlight build today)
 - [x] MCP server (local stdio) and REST API with scoped keys
 - [x] **One-click Claude & ChatGPT connector** (hosted MCP + OAuth)
 - [ ] Team workspaces
@@ -382,7 +391,7 @@ open-sunsama/
 - [ ] Analytics dashboard
 - [ ] AI auto-scheduling
 
-Have an idea? [Open a feature request](https://github.com/ShadowWalker2014/open-sunsama/issues/new?template=feature.yml). Found a bug? [Report it](https://github.com/ShadowWalker2014/open-sunsama/issues/new?template=bug.yml).
+Have an idea? [Open a feature request](https://github.com/kaijiabo/open-sunsama/issues/new?template=feature.yml). Found a bug? [Report it](https://github.com/kaijiabo/open-sunsama/issues/new?template=bug.yml).
 
 <br />
 
@@ -409,7 +418,7 @@ Add <code>https://api.opensunsama.com/mcp</code> as a custom connector in Claude
 <details>
 <summary><b>What is MCP?</b></summary>
 <br />
-The <a href="https://modelcontextprotocol.io">Model Context Protocol</a> is an open standard for connecting AI assistants to tools and data. Open Sunsama's MCP server gives assistants 24 tools to read and update your tasks, subtasks, and time blocks.
+The <a href="https://modelcontextprotocol.io">Model Context Protocol</a> is an open standard for connecting AI assistants to tools and data. Open Sunsama's MCP server gives assistants 51 tools to read and update your tasks, projects, subtasks, time blocks, and Ideas boards, and to read your synced calendar events.
 </details>
 
 <details>
@@ -428,7 +437,7 @@ Yes. Use the one-click buttons above for Cursor and VS Code, or run <code>claude
 
 ## 🤝 Contributing
 
-Contributions are welcome! [Open an issue](https://github.com/ShadowWalker2014/open-sunsama/issues/new/choose), [ask in Discussions](https://github.com/ShadowWalker2014/open-sunsama/discussions), or send a PR. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome! [Open an issue](https://github.com/kaijiabo/open-sunsama/issues/new/choose), [ask in Discussions](https://github.com/kaijiabo/open-sunsama/discussions), or send a PR. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 git checkout -b feature/amazing-feature
@@ -446,13 +455,13 @@ Open Sunsama uses a custom **non-commercial license**. It covers personal, educa
 
 **If Open Sunsama helps you plan better days, please give it a ⭐. It helps others find it.**
 
-[![Star on GitHub](https://img.shields.io/github/stars/ShadowWalker2014/open-sunsama?style=for-the-badge&logo=github&color=yellow)](https://github.com/ShadowWalker2014/open-sunsama/stargazers)
+[![Star on GitHub](https://img.shields.io/github/stars/kaijiabo/open-sunsama?style=for-the-badge&logo=github&color=yellow)](https://github.com/kaijiabo/open-sunsama/stargazers)
 
-<a href="https://star-history.com/#ShadowWalker2014/open-sunsama&Date">
+<a href="https://star-history.com/#kaijiabo/open-sunsama&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ShadowWalker2014/open-sunsama&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ShadowWalker2014/open-sunsama&type=Date" />
-    <img alt="Star history chart for Open Sunsama" src="https://api.star-history.com/svg?repos=ShadowWalker2014/open-sunsama&type=Date" width="600" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=kaijiabo/open-sunsama&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=kaijiabo/open-sunsama&type=Date" />
+    <img alt="Star history chart for Open Sunsama" src="https://api.star-history.com/svg?repos=kaijiabo/open-sunsama&type=Date" width="600" />
   </picture>
 </a>
 

@@ -27,6 +27,7 @@ import { itemListApps } from "../src/lib/oss-apps";
 import { ossItemListJsonLd } from "../src/lib/oss-structured-data";
 import {
   blogPostingJsonLd,
+  breadcrumbListJsonLd,
   faqPageJsonLd,
   videoObjectJsonLd,
 } from "../src/lib/structured-data";
@@ -47,7 +48,11 @@ import {
 
 /** Mirrors BlogArticleMeta + the article body + BlogFaqs in blog-layout.tsx */
 async function renderArticle({ slug, source, frontmatter: post }: BlogSource) {
-  const { html: body, videosUsed, oss } = await renderBody(source);
+  const {
+    html: body,
+    videosUsed,
+    oss,
+  } = await renderBody(source, { omitTitle: true });
   const updated =
     post.updated && post.updated !== post.date ? post.updated : null;
 
@@ -95,6 +100,10 @@ async function renderArticle({ slug, source, frontmatter: post }: BlogSource) {
       image: post.image,
       slug,
     }),
+    "breadcrumb-schema": breadcrumbListJsonLd(
+      [{ label: "Blog", href: "/blog" }, { label: post.title }],
+      `/blog/${slug}`
+    ),
   };
   if (post.faqs?.length) jsonLd["faq-schema"] = faqPageJsonLd(post.faqs);
   for (const id of videosUsed) {

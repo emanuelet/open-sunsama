@@ -90,9 +90,9 @@ export function ICloudConnectDialog({
               <Cloud className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
             </div>
             <div>
-              <DialogTitle>Connect iCloud Calendar</DialogTitle>
+              <DialogTitle>Connect iCloud / CalDAV Calendar</DialogTitle>
               <DialogDescription>
-                Enter your Apple ID and app-specific password
+                Connect iCloud with an app-specific password, or any CalDAV server (Nextcloud, Fastmail, etc.)
               </DialogDescription>
             </div>
           </div>
@@ -100,7 +100,7 @@ export function ICloudConnectDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="icloud-email">Apple ID Email</Label>
+            <Label htmlFor="icloud-email">Apple ID / CalDAV Email</Label>
             <Input
               id="icloud-email"
               type="email"
@@ -113,7 +113,7 @@ export function ICloudConnectDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="icloud-password">App-Specific Password</Label>
+            <Label htmlFor="icloud-password">App-Specific / CalDAV Password</Label>
             <Input
               id="icloud-password"
               type="password"
@@ -124,7 +124,7 @@ export function ICloudConnectDialog({
               autoComplete="current-password"
             />
             <p className="text-xs text-muted-foreground">
-              You need an app-specific password from Apple.{" "}
+              For iCloud, create an app-specific password from Apple.{" "}
               <a
                 href="https://support.apple.com/en-us/102654"
                 target="_blank"
@@ -153,7 +153,7 @@ export function ICloudConnectDialog({
               disabled={connectMutation.isPending}
             />
             <p className="text-xs text-muted-foreground">
-              Leave empty to use the default iCloud CalDAV server
+              Leave empty for iCloud, or enter your CalDAV server URL (e.g., https://cloud.example.com/remote.php/dav for Nextcloud)
             </p>
           </div>
 

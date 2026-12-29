@@ -92,6 +92,8 @@ export function TasksDndProvider({ children }: TasksDndProviderProps) {
   const [activeOverColumn, setActiveOverColumn] = React.useState<string | null>(
     null
   );
+  // True while a card is over the board's calendar, where the drop preview
+  // shows the block it will make.
   const [overCalendar, setOverCalendar] = React.useState(false);
 
   const [activeIdea, setActiveIdea] = React.useState<Idea | null>(null);
@@ -211,6 +213,7 @@ export function TasksDndProvider({ children }: TasksDndProviderProps) {
           : null;
 
       setActiveTask(null);
+      setOverCalendar(false);
       setActiveIdea(null);
       setActiveExternalTask(null);
       setOverCalendar(false);
@@ -540,6 +543,8 @@ export function TasksDndProvider({ children }: TasksDndProviderProps) {
             </div>
           )}
           {activeTask && overCalendar && (
+            // Over the calendar the full card would hide the drop preview, so
+            // show just the title, above the cursor.
             <div className="pointer-events-none max-w-[220px] truncate rounded-md border bg-card px-2.5 py-1 text-xs font-medium shadow-lg">
               {activeTask.title}
             </div>

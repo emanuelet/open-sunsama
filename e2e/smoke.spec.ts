@@ -1782,3 +1782,126 @@ test("Ideas surfaces stay neutral across accent colors and adapt to light and da
   expect(colors[2]).toBe(colors[3]);
   expect(colors[0]).not.toBe(colors[2]);
 });
+
+test("a routine files its tasks under its project and moves them when it changes", async () => {
+  const session = await register();
+  const work = await api<{ id: string }>(
+    "POST",
+    "/projects",
+    { name: "Work" },
+    session.token
+  );
+  const house = await api<{ id: string }>(
+    "POST",
+    "/projects",
+    { name: "House" },
+    session.token
+  );
+  const other = await register();
+  const foreign = await api<{ id: string }>(
+    "POST",
+    "/projects",
+    { name: "Theirs" },
+    other.token
+  );
+
+  const { series } = await api<{
+    series: { id: string; projectId: string | null };
+  }>(
+    "POST",
+    "/task-series",
+    { title: "Weekly report", recurrenceType: "daily", projectId: work.id },
+    session.token
+  );
+  expect(series.projectId).toBe(work.id);
+  const instances = () =>
+    api<Array<{ projectId: string | null }>>(
+      "GET",
+      `/task-series/${series.id}/instances`,
+      undefined,
+      session.token
+    );
+  expect((await instances()).map((t) => t.projectId)).toEqual([work.id]);
+
+  await api(
+    "PATCH",
+    `/task-series/${series.id}`,
+    { projectId: house.id },
+    session.token
+  );
+  expect((await instances()).map((t) => t.projectId)).toEqual([house.id]);
+
+  // Someone else's project can't be used.
+  await expect(
+    api(
+      "PATCH",
+      `/task-series/${series.id}`,
+      { projectId: foreign.id },
+      session.token
+    )
+  ).rejects.toThrow(/400/);
+  await expect(
+    api("POST", "/tasks", { title: "x", projectId: foreign.id }, session.token)
+  ).rejects.toThrow(/400/);
+});
+
+test("calendar marks time blocks of completed tasks as done while leaving standalone blocks untouched", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(`${today}T09:00:00Z`));
+  const session = await register();
+  const task = await api<{ id: string }>(
+    "POST",
+    "/tasks",
+    { title: "Finish Q4 report", scheduledDate: today },
+    session.token
+  );
+  await api(
+    "POST",
+    "/time-blocks",
+    {
+      taskId: task.id,
+      title: "Finish Q4 report",
+      date: today,
+      startTime: "09:00",
+      endTime: "10:00",
+    },
+    session.token
+  );
+  await api(
+    "POST",
+    "/time-blocks",
+    { title: "Lunch walk", date: today, startTime: "10:30", endTime: "11:30" },
+    session.token
+  );
+  await api("POST", `/tasks/${task.id}/complete`, {}, session.token);
+
+  await signInWithToken(page, session);
+  await page.goto(`/app/calendar?date=${today}`);
+
+  const doneBlock = page
+    .locator("[data-time-block]")
+    .filter({ hasText: "Finish Q4 report" });
+  const standaloneBlock = page
+    .locator("[data-time-block]")
+    .filter({ hasText: "Lunch walk" });
+  await expect(doneBlock).toBeVisible();
+  await expect(doneBlock).toHaveAttribute("data-completed", "true");
+  await expect(doneBlock).toHaveAttribute(
+    "aria-label",
+    /^Completed time block: Finish Q4 report/
+  );
+  await expect(standaloneBlock).toBeVisible();
+  await expect(standaloneBlock).not.toHaveAttribute("data-completed", "true");
+
+  // Also check Week view (MultiDayBlock)
+  await page.getByRole("tab", { name: "Week", exact: true }).click();
+  await expect(
+    page
+      .locator('[data-time-block][data-completed="true"]')
+      .filter({ hasText: "Finish Q4 report" })
+  ).toBeVisible();
+  await expect(
+    page.locator("[data-time-block]").filter({ hasText: "Lunch walk" })
+  ).not.toHaveAttribute("data-completed", "true");
+});
